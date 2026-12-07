@@ -5,27 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Journal">
+<meta name="theme-color" content="#f5f2ea">
 <meta name="robots" content="noindex">
 <title>My Journal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: quiet, personal, unhurried — a private notebook
-   IDEA: a pocket notebook with a clasp — locked cover first, then today's open page
-   PICTURE: the lock cover, then the ruled writing page filling the first screen
-   COLOUR and TYPE: white paper, deep ink blue, one coral accent; Newsreader for writing, Figtree for controls
-   LAYOUT: single column, thumb-friendly, safe-area padded for phones */
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0f1320);--paper:light-dark(#ffffff,#181d2e);--ink:light-dark(#18223a,#e9ecf4);--soft:light-dark(#5b6479,#9aa3b8);--rule:light-dark(#e3e6ee,#2a3148);--acc:light-dark(#d9452f,#ff7a63);--accInk:#fff}
+/* VOICE: calm, warm, restorative — a wellbeing notebook kept by a window
+   IDEA: a linen-covered journal with three pressed cards tucked in front: today, this week, this month
+   PICTURE: the affirmation cards and the ruled writing page, soft and tactile
+   COLOUR and TYPE: cream paper, sage green, deep forest ink, sand cards; Newsreader for words, Figtree for controls
+   LAYOUT: single column, thumb-friendly, cards swipe sideways on phones and sit in a row on computers */
+:root{color-scheme:light dark;--bg:light-dark(#f5f2ea,#121a15);--paper:light-dark(#fffdf8,#1b251e);--sand:light-dark(#efe6d5,#25302a);--ink:light-dark(#22362a,#eef1ea);--soft:light-dark(#62705f,#a4b3a2);--rule:light-dark(#e4dfd2,#2d3a31);--sage:light-dark(#6f8f72,#9fbf9f);--deep:light-dark(#3d5c45,#bcd6b9);--onsage:light-dark(#ffffff,#132018)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px}
-button,input,textarea{font:inherit;color:inherit}
-button,.filebtn{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);padding:0 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.primary{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-size:17px}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+button,input,textarea,select{font:inherit;color:inherit}
+button,.btn{cursor:pointer;min-height:44px;border-radius:14px;border:1px solid var(--rule);background:var(--paper);padding:0 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.primary{background:var(--sage);color:var(--onsage);border-color:var(--sage);font-size:17px}
 .primary:disabled{opacity:.6}
-.msg{font-size:14px;color:var(--acc);min-height:20px;margin-top:8px}
-h1{font:600 34px/1.05 Newsreader,Georgia,serif;margin:0}
+.msg{font-size:14px;color:var(--deep);min-height:20px;margin-top:8px}
+h1{font:600 34px/1.08 Newsreader,Georgia,serif;margin:0;text-wrap:balance}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -33,21 +34,21 @@ h1{font:600 34px/1.05 Newsreader,Georgia,serif;margin:0}
 <body>
 
 <style>
-.cover{min-height:100svh;display:grid;place-items:center;padding:24px 16px}
-.card{width:100%;max-width:420px;background:var(--paper);border-radius:22px;padding:28px 22px;border-top:6px solid var(--acc);box-shadow:0 16px 40px -22px rgba(20,30,60,.45);animation:rise .35s ease-out}
+.cover{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--sage) 28%,transparent),transparent 70%)}
+.card{width:100%;max-width:420px;background:var(--paper);border-radius:26px;padding:28px 22px;box-shadow:0 18px 44px -24px rgba(30,50,35,.45);animation:rise .4s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 .card p{color:var(--soft);margin:8px 0 18px}
-.clasp{width:54px;height:54px;border-radius:50%;background:var(--ink);display:grid;place-items:center;margin-bottom:16px}
-.clasp svg{width:24px;height:24px}
-.pin{width:100%;height:60px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);text-align:center;font-size:28px;letter-spacing:.5em;padding-left:.5em}
+.clasp{width:58px;height:58px;border-radius:50%;background:var(--sage);display:grid;place-items:center;margin-bottom:16px}
+.clasp svg{width:26px;height:26px}
+.pin{width:100%;height:60px;border-radius:16px;border:1px solid var(--rule);background:var(--bg);text-align:center;font-size:28px;letter-spacing:.5em;padding-left:.5em}
 .card .primary{width:100%;margin-top:12px}
 .link{background:none;border:0;color:var(--soft);font-weight:500;text-decoration:underline;padding:0 4px;margin-top:10px}
 label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-.f+input,.txt{width:100%;height:48px;border-radius:12px;border:1px solid var(--rule);background:var(--bg);padding:0 14px;font-size:16px}
+.txt{width:100%;height:48px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);padding:0 14px;font-size:16px}
 .hint{font-size:13px;color:var(--soft);margin-top:4px}
-details{margin-top:14px;font-size:14px;color:var(--soft)}
-details summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px}
-details ol{padding-left:20px;margin:6px 0}
+details.help{margin-top:14px;font-size:14px;color:var(--soft)}
+details.help summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px}
+details.help ol{padding-left:20px;margin:6px 0}
 </style>
 
 <section class="cover" id="vSetup" hidden>
@@ -68,7 +69,7 @@ details ol{padding-left:20px;margin:6px 0}
     <input class="pin" id="sPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" required>
     <button class="primary" id="sGo" type="submit">Connect</button>
     <div class="msg" id="sMsg" role="status"></div>
-    <details>
+    <details class="help">
       <summary>Where do I get the token?</summary>
       <ol>
         <li>On GitHub, open Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li>
@@ -92,34 +93,77 @@ details ol{padding-left:20px;margin:6px 0}
   </form>
 </section>
 
+<div class="wrap" id="vApp" hidden>
+
 <style>
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
-.today{color:var(--soft);font-size:14px;margin-top:4px}
-.status{font-size:13px;color:var(--soft);text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.page{background:var(--paper);border-radius:20px;padding:18px 18px 16px;box-shadow:0 1px 0 var(--rule),0 12px 30px -18px rgba(20,30,60,.35);border-top:5px solid var(--acc);animation:rise .35s ease-out}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.today{color:var(--soft);font-size:15px;margin-top:6px}
+.chips{display:flex;gap:8px;align-items:stretch}
+.chip{background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:8px 12px;text-align:center;min-width:72px}
+.chip b{display:block;font:600 22px/1.1 Newsreader,Georgia,serif;color:var(--deep)}
+.chip span{font-size:12px;color:var(--soft)}
+.status{font-size:13px;color:var(--soft);margin-top:4px}
+</style>
+<header class="top">
+  <div><h1 id="greet">Good day</h1><div class="today" id="today"></div><div class="status" id="status"></div></div>
+  <div class="chips">
+    <div class="chip"><b id="stEntries">0</b><span>Entries</span></div>
+    <div class="chip"><b id="stMonth">0</b><span>Days this month</span></div>
+    <button id="lockBtn" aria-label="Lock journal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</button>
+  </div>
+</header>
+
+<style>
+.affs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.aff{background:var(--sand);border-radius:22px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.aff:first-child{background:var(--sage);color:var(--onsage)}
+.aff:first-child .when,.aff:first-child .ahead span{color:inherit;opacity:.85}
+.aff:first-child .abtn{background:color-mix(in srgb,var(--onsage) 18%,transparent);border-color:transparent;color:inherit}
+.ahead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ahead b{font-size:15px}
+.ahead svg{width:30px;height:30px;flex:none}
+.when{font-size:13px;color:var(--soft)}
+.atext{font:400 20px/1.35 Newsreader,Georgia,serif;margin:2px 0 6px;flex:1;text-wrap:pretty}
+.arow{display:flex;gap:8px;flex-wrap:wrap}
+.abtn{min-height:40px;font-size:14px;padding:0 12px;background:var(--paper);border-color:transparent}
+@media(max-width:700px){
+  .affs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}
+  .affs::-webkit-scrollbar{display:none}
+  .aff{flex:0 0 84%;scroll-snap-align:center}
+}
+.dots{display:none;justify-content:center;gap:6px;margin-top:8px}
+@media(max-width:700px){.dots{display:flex}}
+.dots button{min-height:24px;width:24px;padding:0;border:0;background:none}
+.dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--rule)}
+.dots button[aria-current=true]::after{background:var(--sage)}
+</style>
+<section aria-label="Affirmations">
+  <div class="affs" id="affs"></div>
+  <div class="dots" id="affDots"></div>
+</section>
+
+<style>
+.page{background:var(--paper);border-radius:24px;padding:18px 18px 16px;margin-top:22px;box-shadow:0 1px 0 var(--rule),0 14px 32px -22px rgba(30,50,35,.4);animation:rise .4s ease-out}
 .pagehead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--soft);margin-bottom:8px}
-.pagehead b{color:var(--ink);font-weight:600}
-#title{width:100%;border:0;background:transparent;font:600 22px/1.2 Newsreader,Georgia,serif;padding:6px 0;border-bottom:1px solid var(--rule)}
-#body{width:100%;min-height:42vh;border:0;resize:vertical;background:transparent;font:17px/32px Newsreader,Georgia,serif;padding:4px 0;background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-attachment:local}
-#title::placeholder,#body::placeholder{color:var(--soft);opacity:.8}
-.moods{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.moods button{font-weight:500;font-size:15px;gap:8px;padding:0 14px}
-.moods button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.pagehead b{color:var(--ink);font-weight:600;font-size:16px}
+#title{width:100%;border:0;background:transparent;font:600 22px/1.25 Newsreader,Georgia,serif;padding:6px 0;border-bottom:1px solid var(--rule)}
+#body{width:100%;min-height:38vh;border:0;resize:vertical;background:transparent;font:17px/32px Newsreader,Georgia,serif;padding:4px 0;background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-attachment:local}
+#title::placeholder,#body::placeholder{color:var(--soft);opacity:.85}
+.moodq{font-size:14px;font-weight:600;margin:14px 0 0}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.moods button{font-weight:500;font-size:15px;padding:0 14px;border-radius:999px;background:var(--bg)}
+.moods button[aria-pressed=true]{border-color:var(--deep);background:var(--deep);color:var(--paper)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .actions .primary{flex:1 1 160px}
 .count{font-size:13px;color:var(--soft)}
 </style>
-<div class="wrap" id="vApp" hidden>
-<header class="top">
-  <div><h1>My Journal</h1><div class="today" id="today"></div></div>
-  <div class="status"><span id="status"></span><button id="lockBtn">Lock</button></div>
-</header>
-<section class="page" aria-label="Write an entry">
+<section class="page" id="page" aria-label="Write an entry">
   <div class="pagehead"><span id="pageLabel"><b>New entry</b></span><span class="count" id="count">0 words</span></div>
-  <input id="title" placeholder="Title (optional)" maxlength="120" autocomplete="off">
-  <div class="moods" id="moods" role="group" aria-label="How are you feeling?"></div>
-  <textarea id="body" placeholder="What's on your mind today?"></textarea>
+  <input id="title" placeholder="Title (optional)" maxlength="160" autocomplete="off">
+  <div class="moodq" id="moodq">How are you feeling?</div>
+  <div class="moods" id="moods" role="group" aria-labelledby="moodq"></div>
+  <textarea id="body" placeholder="Write freely. There's no right or wrong."></textarea>
   <div class="actions">
     <button class="primary" id="save">Save entry</button>
     <button id="cancel" hidden>Cancel</button>
@@ -130,47 +174,102 @@ details ol{padding-left:20px;margin:6px 0}
 
 <style>
 .listhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:34px 0 10px}
-h2{font:600 24px/1.1 Newsreader,Georgia,serif;margin:0}
-#search{width:100%;height:46px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);padding:0 14px;font-size:16px;margin-bottom:8px}
+h2{font:600 24px/1.15 Newsreader,Georgia,serif;margin:0}
+#search{width:100%;height:46px;border-radius:14px;border:1px solid var(--rule);background:var(--paper);padding:0 14px;font-size:16px;margin-bottom:8px}
 .entries{list-style:none;margin:0;padding:0}
-.entry{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;padding:14px 4px;border-bottom:1px solid var(--rule);cursor:pointer;border-radius:10px}
+.entry{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;padding:14px 6px;border-bottom:1px solid var(--rule);cursor:pointer;border-radius:12px}
 .entry:hover,.entry:focus-visible{background:var(--paper)}
 .day{text-align:center;line-height:1}
-.day b{display:block;font:600 30px/1 Newsreader,Georgia,serif}
+.day b{display:block;font:600 30px/1 Newsreader,Georgia,serif;color:var(--deep)}
 .day span{font-size:13px;color:var(--soft)}
 .etitle{font-weight:600;display:flex;align-items:center;gap:8px}
 .etitle .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .snip{color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .meta{font-size:13px;color:var(--soft);white-space:nowrap}
 .empty{color:var(--soft);text-align:center;padding:30px 10px;font-family:Newsreader,Georgia,serif;font-size:18px}
-.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.note{font-size:13px;color:var(--soft);margin-top:12px}
 </style>
 <section aria-label="Past entries">
   <div class="listhead"><h2>Past entries</h2><span class="count" id="total"></span></div>
   <input id="search" type="search" placeholder="Search your entries" aria-label="Search entries">
   <ul class="entries" id="list"></ul>
-  <div class="foot">
-    <button id="refresh">Refresh</button>
-    <button id="copyAll">Copy all as text</button>
-    <button id="resetDev">Disconnect this device</button>
-  </div>
-  <p class="note">Entries are stored in your private GitHub repository and appear on every device you set up. This device locks itself after 2 minutes in the background.</p>
 </section>
+
+<style>
+.panel{background:var(--paper);border-radius:22px;margin-top:30px;border:1px solid var(--rule)}
+.panel>summary{list-style:none;cursor:pointer;padding:16px 18px;font:600 20px/1.2 Newsreader,Georgia,serif;display:flex;justify-content:space-between;align-items:center;min-height:56px}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary::after{content:"+";font:400 26px/1 Figtree,sans-serif;color:var(--sage)}
+.panel[open]>summary::after{content:"–"}
+.pbody{padding:0 18px 18px}
+.pbody p{color:var(--soft);font-size:15px;margin:0 0 12px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+@media(max-width:560px){.addrow{grid-template-columns:minmax(0,1fr) auto}.addrow textarea{grid-column:1/-1}}
+.addrow textarea{min-height:48px;height:48px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);padding:12px 14px;font-size:16px;resize:vertical}
+.addrow select{height:48px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);padding:0 10px;font-size:16px}
+.mine{list-style:none;padding:0;margin:14px 0 0}
+.mine li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--rule)}
+.mine .mt{font-family:Newsreader,Georgia,serif;font-size:17px}
+.mine .mp{font-size:12px;color:var(--soft);display:block;font-family:Figtree,sans-serif}
+.mine button{min-height:40px;font-size:14px;flex:none}
+.check{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--sage)}
+.foot{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+</style>
+<details class="panel" id="affPanel">
+  <summary>Your own affirmations</summary>
+  <div class="pbody">
+    <p>Add affirmations in your own words. They join the daily, weekly or monthly cards and are saved privately with your entries.</p>
+    <form class="addrow" id="affForm">
+      <textarea id="affText" maxlength="240" placeholder="e.g. I choose calm over hurry" aria-label="Your affirmation"></textarea>
+      <select id="affPeriod" aria-label="Show it">
+        <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+      </select>
+      <button class="primary" type="submit">Add</button>
+    </form>
+    <label class="check"><input type="checkbox" id="onlyMine"> Show only my own (when I have some for that card)</label>
+    <ul class="mine" id="mine"></ul>
+    <div class="msg" id="affMsg" role="status"></div>
+  </div>
+</details>
+
+<details class="panel">
+  <summary>Backup and settings</summary>
+  <div class="pbody">
+    <div class="foot">
+      <button id="refresh">Refresh</button>
+      <button id="copyAll">Copy all entries as text</button>
+      <button id="resetDev">Disconnect this device</button>
+    </div>
+    <p class="note">Entries and affirmations are stored in your private GitHub repository and appear on every device you set up. This device locks itself after 2 minutes in the background.</p>
+  </div>
+</details>
 </div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
-const MOODS=[['Great','#2f9e6b'],['Good','#6bb3e0'],['Okay','#c9a227'],['Low','#8a7bd1'],['Rough','#d9452f']];
+const MOODS=[['Great','#4f9a6a'],['Good','#88b4c9'],['Okay','#d1ae55'],['Low','#9b8ccf'],['Rough','#c9705a']];
 const VAULT='jr-vault-v1',DRAFT='jr-draft-v1',LOCK_AFTER=120000;
+const AFF={
+ daily:["I give my full attention to what is in front of me today.","I have enough time for what truly matters.","I meet today with patience and curiosity.","My worth is not measured by how much I get done.","I can pause, breathe and begin again at any moment.","I choose kindness, starting with myself.","I let go of what I cannot control.","Small steps today still move me forward.","I am allowed to rest without earning it.","I notice the good things, however small.","I speak to myself as I would to a good friend.","Today is a gift, and I will use it well.","I trust myself to handle whatever comes.","I bring calm into every room I enter.","I am grateful for the people who share my life.","I do not need every answer today.","My energy is precious and I spend it wisely.","I am exactly where I need to be right now.","Today I listen more than I speak.","I welcome change as a chance to grow.","I will end today proud of how I showed up.","I make room for joy.","I protect my peace without guilt.","I am stronger than the hard moments.","I choose presence over hurry.","I release yesterday and step lightly into today.","I keep the promises I make to myself.","Every breath is a fresh start.","Challenges are my teachers, not my enemies.","Time is precious, so I spend it on what matters."],
+ weekly:["This week I protect time for the people I love.","This week I move my body every day, even a little.","This week I say no to what drains me, without apology.","This week I finish what I start.","This week I name three things I'm grateful for each day.","This week I slow down and do one thing at a time.","This week I reach out to someone I've been meaning to contact.","This week I treat setbacks as information, not failure.","This week I make space for quiet each morning.","This week I celebrate the small wins.","This week I listen to what my body needs.","This week I leave work at work.","This week I learn something new.","This week I let others help me.","This week I spend time outdoors.","This week I choose progress over perfection."],
+ monthly:["This month I grow steadily, one honest day at a time.","This month I build habits that serve the person I am becoming.","This month I let go of something I have outgrown.","This month I invest in my health and rest.","This month I nurture my closest relationships.","This month I create more than I consume.","This month I live in balance between effort and ease.","This month I face one thing I've been avoiding.","This month I give my time and attention generously.","This month I keep my mind open and my heart light.","This month I make choices my future self will thank me for.","This month I find joy in ordinary days."]
+};
+const ICONS={
+ daily:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="16" cy="16" r="6"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></svg>',
+ weekly:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 27c0-7 0-13 0-17M16 27c-6-1-10-6-10-13 5 0 9 3 10 8M16 27c6-1 10-6 10-13-5 0-9 3-10 8M16 10c-2-2-3-4-3-6 2 0 3 1 3 2 0-1 1-2 3-2 0 2-1 4-3 6z"/></svg>',
+ monthly:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 5a11 11 0 1 0 6 17A9 9 0 0 1 21 5z"/><path d="M23 9l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="currentColor"/></svg>'
+};
 const enc=new TextEncoder(),dec=new TextDecoder();
 let key=null,gh=null,entries=[],editing=null,mood='',saving=false,delArm=null,fails=0,waitUntil=0,hiddenAt=0;
+let mine=[],onlyMine=false,affOffset={daily:0,weekly:0,monthly:0},affBusy=false;
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const fmtDate=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const fmtTime=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const words=s=>(s.trim().match(/\S+/g)||[]).length;
+const dayN=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 
 /* ---------- Scrambling (encryption) with the PIN ---------- */
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
@@ -182,7 +281,7 @@ async function deriveKey(pin,salt){
 async function seal(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj))));return{iv:b64(iv),ct:b64(ct)}}
 async function unseal(k,box){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},k,unb64(box.ct));return JSON.parse(dec.decode(pt))}
 
-/* ---------- GitHub storage: one file per year in entries/ ---------- */
+/* ---------- GitHub storage ---------- */
 async function api(path,opt={}){
   const h={Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   if(opt.body)h['Content-Type']='application/json';
@@ -192,29 +291,34 @@ async function api(path,opt={}){
   return r.json();
 }
 const repoBase=()=>'/repos/'+encodeURIComponent(gh.owner)+'/'+encodeURIComponent(gh.repo);
-const filePath=y=>repoBase()+'/contents/entries/'+y+'.json';
-async function readYear(y){
-  const f=await api(filePath(y));
-  if(!f)return{list:[],sha:null};
-  let list=[];try{list=JSON.parse(dec.decode(unb64(f.content)))}catch(e){}
-  return{list:Array.isArray(list)?list:[],sha:f.sha};
+const contents=p=>repoBase()+'/contents/'+p;
+async function readJSON(p,fallback){
+  const f=await api(contents(p));
+  if(!f)return{data:fallback,sha:null};
+  let data=fallback;try{data=JSON.parse(dec.decode(unb64(f.content)))}catch(e){}
+  return{data,sha:f.sha};
 }
-async function loadAll(){
-  const dir=await api(repoBase()+'/contents/entries');
-  if(!Array.isArray(dir))return[];
-  const years=dir.filter(f=>/^\d{4}\.json$/.test(f.name)).map(f=>f.name.slice(0,4));
-  const parts=await Promise.all(years.map(readYear));
-  return parts.flatMap(p=>p.list).filter(e=>e&&e.id&&typeof e.ts==='number').sort((a,b)=>b.ts-a.ts);
-}
-async function writeYear(y,change,message){
+async function writeJSON(p,fallback,change,message){
   for(let i=0;i<3;i++){
-    const{list,sha}=await readYear(y);
-    const next=change(list);
-    const body={message,content:b64(enc.encode(JSON.stringify(next,null,1)))};
+    const{data,sha}=await readJSON(p,fallback);
+    const body={message,content:b64(enc.encode(JSON.stringify(change(data),null,1)))};
     if(sha)body.sha=sha;
-    try{await api(filePath(y),{method:'PUT',body:JSON.stringify(body)});return}
+    try{await api(contents(p),{method:'PUT',body:JSON.stringify(body)});return}
     catch(e){if(i<2&&(e.status===409||e.status===422)){await new Promise(r=>setTimeout(r,600));continue}throw e}
   }
+}
+const yearFile=y=>'entries/'+y+'.json';
+async function loadEntries(){
+  const dir=await api(contents('entries'));
+  if(!Array.isArray(dir))return[];
+  const years=dir.filter(f=>/^\d{4}\.json$/.test(f.name)).map(f=>f.name.slice(0,4));
+  const parts=await Promise.all(years.map(y=>readJSON(yearFile(y),[])));
+  return parts.flatMap(p=>Array.isArray(p.data)?p.data:[]).filter(e=>e&&e.id&&typeof e.ts==='number').sort((a,b)=>b.ts-a.ts);
+}
+async function loadAffs(){
+  const{data}=await readJSON('affirmations.json',{});
+  mine=Array.isArray(data&&data.mine)?data.mine.filter(a=>a&&a.id&&typeof a.text==='string'&&AFF[a.period]):[];
+  onlyMine=!!(data&&data.onlyMine);
 }
 function ghError(e){
   if(e&&e.status===401)return'GitHub didn’t accept the access token. It may have expired: disconnect this device and set it up with a new token.';
@@ -223,13 +327,12 @@ function ghError(e){
 }
 
 /* ---------- Screens ---------- */
-function show(v){['vSetup','vLock','vApp'].forEach(id=>$('#'+id).hidden=id!==v);}
+function show(v){['vSetup','vLock','vApp'].forEach(id=>$('#'+id).hidden=id!==v)}
 function lock(){
   if(key&&!editing&&($('#title').value||$('#body').value))saveDraft();
-  key=null;gh=null;entries=[];resetForm();$('#list').textContent='';$('#search').value='';
+  key=null;gh=null;entries=[];mine=[];resetForm();$('#list').textContent='';$('#mine').textContent='';$('#affs').textContent='';$('#search').value='';
   $('#lPin').value='';$('#lMsg').textContent='';show('vLock');
 }
-
 $('#setupForm').onsubmit=async ev=>{
   ev.preventDefault();
   const user=$('#sUser').value.trim(),repo=$('#sRepo').value.trim(),token=$('#sToken').value.trim(),pin=$('#sPin').value,pin2=$('#sPin2').value;
@@ -252,7 +355,6 @@ $('#setupForm').onsubmit=async ev=>{
   }catch(e){m.textContent=ghError(e);gh=null}
   $('#sGo').disabled=false;
 };
-
 $('#lockForm').onsubmit=async ev=>{
   ev.preventDefault();
   const m=$('#lMsg'),pin=$('#lPin').value;
@@ -270,16 +372,14 @@ $('#lockForm').onsubmit=async ev=>{
   }
   $('#lGo').disabled=false;
 };
-
 let resetArm=null;
 function armReset(btn,label){
   if(!resetArm){btn.textContent='Tap again to disconnect (your entries stay safe on GitHub)';resetArm=setTimeout(()=>{resetArm=null;btn.textContent=label},4000);return false}
   clearTimeout(resetArm);resetArm=null;btn.textContent=label;return true;
 }
 $('#lReset').onclick=()=>{if(armReset($('#lReset'),'Forgotten your PIN?')){store.set(VAULT,null);store.set(DRAFT,null);show('vSetup')}};
-$('#resetDev').onclick=()=>{if(armReset($('#resetDev'),'Disconnect this device')){store.set(VAULT,null);store.set(DRAFT,null);key=null;gh=null;entries=[];resetForm();show('vSetup')}};
+$('#resetDev').onclick=()=>{if(armReset($('#resetDev'),'Disconnect this device')){store.set(VAULT,null);store.set(DRAFT,null);key=null;gh=null;entries=[];mine=[];resetForm();show('vSetup')}};
 $('#lockBtn').onclick=lock;
-
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();if(key&&!editing)saveDraft()}
   else if(key&&hiddenAt&&Date.now()-hiddenAt>LOCK_AFTER)lock();
@@ -287,18 +387,100 @@ document.addEventListener('visibilitychange',()=>{
 
 async function enterApp(){
   show('vApp');
-  $('#today').textContent=fmtDate(Date.now());
+  const now=new Date(),h=now.getHours();
+  $('#greet').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  $('#today').textContent=fmtDate(now);
+  affOffset={daily:0,weekly:0,monthly:0};
   const d=store.get(DRAFT);
   if(d){try{const x=await unseal(key,d);$('#title').value=x.title||'';$('#body').value=x.body||'';mood=x.mood||''}catch(e){}}
-  renderMoods();updateCount();
+  renderMoods();updateCount();renderAffs();
   await refresh();
 }
 async function refresh(){
   $('#status').textContent='Loading…';
-  try{entries=await loadAll();$('#status').textContent='Up to date'}
-  catch(e){$('#status').textContent='Offline';setMsg(ghError(e))}
-  render();
+  try{
+    const[e]=await Promise.all([loadEntries(),loadAffs()]);
+    entries=e;$('#status').textContent='Up to date';$('#onlyMine').checked=onlyMine;
+  }catch(err){$('#status').textContent='Offline';setMsg(ghError(err))}
+  render();renderAffs();renderMine();
 }
+
+/* ---------- Affirmations ---------- */
+function periodInfo(p){
+  const d=new Date(),n=dayN(d);
+  if(p==='daily')return{n,label:'Today',when:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
+  if(p==='weekly'){const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));return{n:Math.floor((n+3)/7),label:'This week',when:'Week of '+mon.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}}
+  return{n:d.getFullYear()*12+d.getMonth(),label:'This month',when:d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
+}
+function poolFor(p){
+  const own=mine.filter(a=>a.period===p).map(a=>a.text);
+  if(onlyMine&&own.length)return own;
+  return[...AFF[p],...own];
+}
+function pickAff(p){
+  const pool=poolFor(p),{n}=periodInfo(p),len=pool.length;
+  return pool[(((n*37+affOffset[p])%len)+len)%len];
+}
+function renderAffs(){
+  const box=$('#affs');box.textContent='';
+  ['daily','weekly','monthly'].forEach(p=>{
+    const info=periodInfo(p),text=pickAff(p);
+    const c=document.createElement('article');c.className='aff';
+    c.innerHTML='<div class="ahead"><div><b></b><div class="when"></div></div>'+ICONS[p]+'</div><p class="atext"></p><div class="arow"><button class="abtn" data-a="next">Show another</button><button class="abtn" data-a="reflect">Reflect on this</button></div>';
+    c.querySelector('b').textContent=info.label;
+    c.querySelector('.when').textContent=info.when;
+    c.querySelector('.atext').textContent=text;
+    c.querySelector('[data-a=next]').onclick=()=>{affOffset[p]++;renderAffs();requestAnimationFrame(()=>scrollToCard(p))};
+    c.querySelector('[data-a=reflect]').onclick=()=>{
+      if(editing)resetForm();
+      $('#title').value=text;queueDraft();
+      $('#page').scrollIntoView({behavior:'smooth',block:'start'});
+      setTimeout(()=>$('#body').focus({preventScroll:true}),400);
+    };
+    box.append(c);
+  });
+  const dots=$('#affDots');dots.textContent='';
+  ['Today','This week','This month'].forEach((l,i)=>{
+    const b=document.createElement('button');b.setAttribute('aria-label',l);b.setAttribute('aria-current',i===0);
+    b.onclick=()=>box.children[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+    dots.append(b);
+  });
+}
+function scrollToCard(p){const i=['daily','weekly','monthly'].indexOf(p);const c=$('#affs').children[i];if(c&&getComputedStyle($('#affs')).display==='flex')$('#affs').scrollLeft=c.offsetLeft-16}
+const affBox=$('#affs');
+affBox.addEventListener('scroll',()=>{
+  const w=affBox.children[0]?affBox.children[0].offsetWidth:1;const i=Math.round(affBox.scrollLeft/(w+10));
+  [...$('#affDots').children].forEach((b,j)=>b.setAttribute('aria-current',j===i));
+},{passive:true});
+function renderMine(){
+  const ul=$('#mine');ul.textContent='';
+  const names={daily:'Daily',weekly:'Weekly',monthly:'Monthly'};
+  mine.forEach(a=>{
+    const li=document.createElement('li');
+    const t=document.createElement('div');t.className='mt';t.textContent=a.text;
+    const s=document.createElement('span');s.className='mp';s.textContent=names[a.period];t.append(s);
+    const b=document.createElement('button');b.textContent='Remove';
+    b.onclick=()=>saveAffs(mine.filter(x=>x.id!==a.id),onlyMine,'Removed.');
+    li.append(t,b);ul.append(li);
+  });
+}
+async function saveAffs(nextMine,nextOnly,okMsg){
+  if(affBusy||!gh)return false;
+  affBusy=true;$('#affMsg').textContent='Saving…';
+  try{
+    await writeJSON('affirmations.json',{},()=>({mine:nextMine,onlyMine:nextOnly}),'Update affirmations');
+    mine=nextMine;onlyMine=nextOnly;affOffset={daily:0,weekly:0,monthly:0};
+    renderMine();renderAffs();$('#affMsg').textContent=okMsg;affBusy=false;return true;
+  }catch(e){$('#affMsg').textContent=ghError(e);$('#onlyMine').checked=onlyMine;affBusy=false;return false}
+}
+$('#affForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const text=$('#affText').value.trim().replace(/\s+/g,' ');
+  if(!text){$('#affMsg').textContent='Type an affirmation first.';return}
+  const a={id:'a'+Date.now()+Math.random().toString(36).slice(2,6),text,period:$('#affPeriod').value};
+  if(await saveAffs([...mine,a],onlyMine,'Added.'))$('#affText').value='';
+};
+$('#onlyMine').onchange=ev=>saveAffs(mine,ev.target.checked,ev.target.checked?'Showing your own where you have them.':'Showing all affirmations.');
 
 /* ---------- Writing and the list ---------- */
 function renderMoods(){
@@ -312,7 +494,12 @@ function renderMoods(){
     box.append(b);
   });
 }
+function daysThisMonth(){
+  const now=new Date();
+  return new Set(entries.filter(e=>{const d=new Date(e.ts);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()}).map(e=>dayN(new Date(e.ts)))).size;
+}
 function render(){
+  $('#stEntries').textContent=entries.length;$('#stMonth').textContent=daysThisMonth();
   const q=$('#search').value.trim().toLowerCase();
   const list=$('#list');list.textContent='';
   const shown=entries.filter(e=>!q||((e.title||'')+' '+(e.body||'')+' '+(e.mood||'')).toLowerCase().includes(q));
@@ -336,7 +523,7 @@ function render(){
     const tt=document.createElement('span');tt.className='t';tt.textContent=e.title||'Untitled';t.append(tt);
     const s=document.createElement('div');s.className='snip';s.textContent=e.body||'';
     const meta=document.createElement('div');meta.className='meta';
-    meta.textContent=d.toLocaleDateString('en-GB',{weekday:'short',year:'numeric'})+' · '+fmtTime(e.ts)+(e.mood?' · '+e.mood:'');
+    meta.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+fmtTime(e.ts)+(e.mood?' · '+e.mood:'');
     main.append(t,s,meta);li.append(day,main);
     li.onclick=()=>startEdit(e);li.onkeydown=ev=>{if(ev.key==='Enter')startEdit(e)};
     list.append(li);
@@ -360,7 +547,7 @@ function startEdit(e){
   lab.append(b,document.createTextNode(' · '+fmtDate(e.ts)));
   $('#cancel').hidden=false;$('#del').hidden=false;$('#save').textContent='Save changes';
   disarm();renderMoods();updateCount();setMsg('');
-  window.scrollTo({top:0,behavior:'smooth'});
+  $('#page').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function save(){
   if(saving||!gh)return;
@@ -372,7 +559,7 @@ async function save(){
   const id=editing||('e'+now+Math.random().toString(36).slice(2,7));
   const rec={id,title,body,mood,ts:old?old.ts:now,updated:now};
   try{
-    await writeYear(new Date(rec.ts).getFullYear(),list=>[...list.filter(x=>x.id!==id),rec].sort((a,b)=>b.ts-a.ts),old?'Edit entry':'New entry');
+    await writeJSON(yearFile(new Date(rec.ts).getFullYear()),[],list=>[...(Array.isArray(list)?list:[]).filter(x=>x.id!==id),rec].sort((a,b)=>b.ts-a.ts),old?'Edit entry':'New entry');
     entries=[rec,...entries.filter(x=>x.id!==id)].sort((a,b)=>b.ts-a.ts);
     store.set(DRAFT,null);resetForm();render();setMsg(old?'Changes saved.':'Entry saved.');
   }catch(e){setMsg(ghError(e)+' Your text is still here.')}
@@ -385,7 +572,7 @@ async function del(){
   const e=entries.find(x=>x.id===editing);disarm();if(!e)return;
   setMsg('Deleting…');
   try{
-    await writeYear(new Date(e.ts).getFullYear(),list=>list.filter(x=>x.id!==e.id),'Delete entry');
+    await writeJSON(yearFile(new Date(e.ts).getFullYear()),[],list=>(Array.isArray(list)?list:[]).filter(x=>x.id!==e.id),'Delete entry');
     entries=entries.filter(x=>x.id!==e.id);resetForm();render();setMsg('Entry deleted.');
   }catch(err){setMsg(ghError(err))}
 }
@@ -393,7 +580,7 @@ async function copyAll(){
   if(!entries.length){setMsg('Nothing to copy yet.');return}
   const txt=entries.map(e=>fmtDate(e.ts)+' '+fmtTime(e.ts)+(e.mood?' — feeling '+e.mood:'')+'\n'+(e.title?e.title+'\n':'')+e.body).join('\n\n———\n\n');
   try{await navigator.clipboard.writeText(txt);$('#copyAll').textContent='Copied'}catch(e){$('#copyAll').textContent='Copy was blocked'}
-  setTimeout(()=>$('#copyAll').textContent='Copy all as text',3000);
+  setTimeout(()=>$('#copyAll').textContent='Copy all entries as text',3000);
 }
 $('#save').onclick=save;
 $('#cancel').onclick=()=>{resetForm();setMsg('')};
