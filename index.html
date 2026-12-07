@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Journal">
+<meta name="robots" content="noindex">
+<title>My Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, personal, unhurried — a private notebook
+   IDEA: a pocket notebook with a clasp — locked cover first, then today's open page
+   PICTURE: the lock cover, then the ruled writing page filling the first screen
+   COLOUR and TYPE: white paper, deep ink blue, one coral accent; Newsreader for writing, Figtree for controls
+   LAYOUT: single column, thumb-friendly, safe-area padded for phones */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0f1320);--paper:light-dark(#ffffff,#181d2e);--ink:light-dark(#18223a,#e9ecf4);--soft:light-dark(#5b6479,#9aa3b8);--rule:light-dark(#e3e6ee,#2a3148);--acc:light-dark(#d9452f,#ff7a63);--accInk:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+button,input,textarea{font:inherit;color:inherit}
+button,.filebtn{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);padding:0 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.primary{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-size:17px}
+.primary:disabled{opacity:.6}
+.msg{font-size:14px;color:var(--acc);min-height:20px;margin-top:8px}
+h1{font:600 34px/1.05 Newsreader,Georgia,serif;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.cover{min-height:100svh;display:grid;place-items:center;padding:24px 16px}
+.card{width:100%;max-width:420px;background:var(--paper);border-radius:22px;padding:28px 22px;border-top:6px solid var(--acc);box-shadow:0 16px 40px -22px rgba(20,30,60,.45);animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.card p{color:var(--soft);margin:8px 0 18px}
+.clasp{width:54px;height:54px;border-radius:50%;background:var(--ink);display:grid;place-items:center;margin-bottom:16px}
+.clasp svg{width:24px;height:24px}
+.pin{width:100%;height:60px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);text-align:center;font-size:28px;letter-spacing:.5em;padding-left:.5em}
+.card .primary{width:100%;margin-top:12px}
+.link{background:none;border:0;color:var(--soft);font-weight:500;text-decoration:underline;padding:0 4px;margin-top:10px}
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.f+input,.txt{width:100%;height:48px;border-radius:12px;border:1px solid var(--rule);background:var(--bg);padding:0 14px;font-size:16px}
+.hint{font-size:13px;color:var(--soft);margin-top:4px}
+details{margin-top:14px;font-size:14px;color:var(--soft)}
+details summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px}
+details ol{padding-left:20px;margin:6px 0}
+</style>
+
+<section class="cover" id="vSetup" hidden>
+  <form class="card" id="setupForm" autocomplete="off">
+    <div class="clasp" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1>Set up your journal</h1>
+    <p>Connect this device to your private GitHub folder, then choose a PIN. You only do this once on each phone or computer.</p>
+    <label class="f" for="sUser">GitHub username</label>
+    <input class="txt" id="sUser" autocapitalize="off" spellcheck="false" required>
+    <label class="f" for="sRepo">Private repository name</label>
+    <input class="txt" id="sRepo" value="journal-entries" autocapitalize="off" spellcheck="false" required>
+    <label class="f" for="sToken">Access token</label>
+    <input class="txt" id="sToken" type="password" autocapitalize="off" spellcheck="false" required>
+    <div class="hint">Starts with <b>github_pat_</b>. It is scrambled with your PIN before being kept on this device.</div>
+    <label class="f" for="sPin">Choose a PIN (4 to 8 digits)</label>
+    <input class="pin" id="sPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" required>
+    <label class="f" for="sPin2">Type the PIN again</label>
+    <input class="pin" id="sPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" required>
+    <button class="primary" id="sGo" type="submit">Connect</button>
+    <div class="msg" id="sMsg" role="status"></div>
+    <details>
+      <summary>Where do I get the token?</summary>
+      <ol>
+        <li>On GitHub, open Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li>
+        <li>Repository access: <b>Only select repositories</b> → pick your private journal repository.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+        <li>Generate, copy the token and paste it above.</li>
+      </ol>
+    </details>
+  </form>
+</section>
+
+<section class="cover" id="vLock" hidden>
+  <form class="card" id="lockForm" autocomplete="off">
+    <div class="clasp" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1>My Journal</h1>
+    <p>Enter your PIN to open.</p>
+    <input class="pin" id="lPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="PIN" autofocus>
+    <button class="primary" id="lGo" type="submit">Unlock</button>
+    <div class="msg" id="lMsg" role="status"></div>
+    <button class="link" id="lReset" type="button">Forgotten your PIN?</button>
+  </form>
+</section>
+
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.today{color:var(--soft);font-size:14px;margin-top:4px}
+.status{font-size:13px;color:var(--soft);text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.page{background:var(--paper);border-radius:20px;padding:18px 18px 16px;box-shadow:0 1px 0 var(--rule),0 12px 30px -18px rgba(20,30,60,.35);border-top:5px solid var(--acc);animation:rise .35s ease-out}
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--soft);margin-bottom:8px}
+.pagehead b{color:var(--ink);font-weight:600}
+#title{width:100%;border:0;background:transparent;font:600 22px/1.2 Newsreader,Georgia,serif;padding:6px 0;border-bottom:1px solid var(--rule)}
+#body{width:100%;min-height:42vh;border:0;resize:vertical;background:transparent;font:17px/32px Newsreader,Georgia,serif;padding:4px 0;background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-attachment:local}
+#title::placeholder,#body::placeholder{color:var(--soft);opacity:.8}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.moods button{font-weight:500;font-size:15px;gap:8px;padding:0 14px}
+.moods button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.actions .primary{flex:1 1 160px}
+.count{font-size:13px;color:var(--soft)}
+</style>
+<div class="wrap" id="vApp" hidden>
+<header class="top">
+  <div><h1>My Journal</h1><div class="today" id="today"></div></div>
+  <div class="status"><span id="status"></span><button id="lockBtn">Lock</button></div>
+</header>
+<section class="page" aria-label="Write an entry">
+  <div class="pagehead"><span id="pageLabel"><b>New entry</b></span><span class="count" id="count">0 words</span></div>
+  <input id="title" placeholder="Title (optional)" maxlength="120" autocomplete="off">
+  <div class="moods" id="moods" role="group" aria-label="How are you feeling?"></div>
+  <textarea id="body" placeholder="What's on your mind today?"></textarea>
+  <div class="actions">
+    <button class="primary" id="save">Save entry</button>
+    <button id="cancel" hidden>Cancel</button>
+    <button id="del" hidden>Delete</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+</section>
+
+<style>
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:34px 0 10px}
+h2{font:600 24px/1.1 Newsreader,Georgia,serif;margin:0}
+#search{width:100%;height:46px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);padding:0 14px;font-size:16px;margin-bottom:8px}
+.entries{list-style:none;margin:0;padding:0}
+.entry{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;padding:14px 4px;border-bottom:1px solid var(--rule);cursor:pointer;border-radius:10px}
+.entry:hover,.entry:focus-visible{background:var(--paper)}
+.day{text-align:center;line-height:1}
+.day b{display:block;font:600 30px/1 Newsreader,Georgia,serif}
+.day span{font-size:13px;color:var(--soft)}
+.etitle{font-weight:600;display:flex;align-items:center;gap:8px}
+.etitle .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snip{color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:13px;color:var(--soft);white-space:nowrap}
+.empty{color:var(--soft);text-align:center;padding:30px 10px;font-family:Newsreader,Georgia,serif;font-size:18px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+</style>
+<section aria-label="Past entries">
+  <div class="listhead"><h2>Past entries</h2><span class="count" id="total"></span></div>
+  <input id="search" type="search" placeholder="Search your entries" aria-label="Search entries">
+  <ul class="entries" id="list"></ul>
+  <div class="foot">
+    <button id="refresh">Refresh</button>
+    <button id="copyAll">Copy all as text</button>
+    <button id="resetDev">Disconnect this device</button>
+  </div>
+  <p class="note">Entries are stored in your private GitHub repository and appear on every device you set up. This device locks itself after 2 minutes in the background.</p>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MOODS=[['Great','#2f9e6b'],['Good','#6bb3e0'],['Okay','#c9a227'],['Low','#8a7bd1'],['Rough','#d9452f']];
+const VAULT='jr-vault-v1',DRAFT='jr-draft-v1',LOCK_AFTER=120000;
+const enc=new TextEncoder(),dec=new TextDecoder();
+let key=null,gh=null,entries=[],editing=null,mood='',saving=false,delArm=null,fails=0,waitUntil=0,hiddenAt=0;
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmtDate=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmtTime=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+
+/* ---------- Scrambling (encryption) with the PIN ---------- */
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0));
+async function deriveKey(pin,salt){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj))));return{iv:b64(iv),ct:b64(ct)}}
+async function unseal(k,box){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},k,unb64(box.ct));return JSON.parse(dec.decode(pt))}
+
+/* ---------- GitHub storage: one file per year in entries/ ---------- */
+async function api(path,opt={}){
+  const h={Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if(opt.body)h['Content-Type']='application/json';
+  const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:h});
+  if(r.status===404)return null;
+  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+const repoBase=()=>'/repos/'+encodeURIComponent(gh.owner)+'/'+encodeURIComponent(gh.repo);
+const filePath=y=>repoBase()+'/contents/entries/'+y+'.json';
+async function readYear(y){
+  const f=await api(filePath(y));
+  if(!f)return{list:[],sha:null};
+  let list=[];try{list=JSON.parse(dec.decode(unb64(f.content)))}catch(e){}
+  return{list:Array.isArray(list)?list:[],sha:f.sha};
+}
+async function loadAll(){
+  const dir=await api(repoBase()+'/contents/entries');
+  if(!Array.isArray(dir))return[];
+  const years=dir.filter(f=>/^\d{4}\.json$/.test(f.name)).map(f=>f.name.slice(0,4));
+  const parts=await Promise.all(years.map(readYear));
+  return parts.flatMap(p=>p.list).filter(e=>e&&e.id&&typeof e.ts==='number').sort((a,b)=>b.ts-a.ts);
+}
+async function writeYear(y,change,message){
+  for(let i=0;i<3;i++){
+    const{list,sha}=await readYear(y);
+    const next=change(list);
+    const body={message,content:b64(enc.encode(JSON.stringify(next,null,1)))};
+    if(sha)body.sha=sha;
+    try{await api(filePath(y),{method:'PUT',body:JSON.stringify(body)});return}
+    catch(e){if(i<2&&(e.status===409||e.status===422)){await new Promise(r=>setTimeout(r,600));continue}throw e}
+  }
+}
+function ghError(e){
+  if(e&&e.status===401)return'GitHub didn’t accept the access token. It may have expired: disconnect this device and set it up with a new token.';
+  if(e&&e.status===403)return'The token isn’t allowed to change this repository. Check it has “Contents: Read and write”.';
+  return'Couldn’t reach GitHub. Check your internet connection and try again.';
+}
+
+/* ---------- Screens ---------- */
+function show(v){['vSetup','vLock','vApp'].forEach(id=>$('#'+id).hidden=id!==v);}
+function lock(){
+  if(key&&!editing&&($('#title').value||$('#body').value))saveDraft();
+  key=null;gh=null;entries=[];resetForm();$('#list').textContent='';$('#search').value='';
+  $('#lPin').value='';$('#lMsg').textContent='';show('vLock');
+}
+
+$('#setupForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const user=$('#sUser').value.trim(),repo=$('#sRepo').value.trim(),token=$('#sToken').value.trim(),pin=$('#sPin').value,pin2=$('#sPin2').value;
+  const m=$('#sMsg');
+  if(!/^\d{4,8}$/.test(pin)){m.textContent='The PIN must be 4 to 8 digits.';return}
+  if(pin!==pin2){m.textContent='The two PINs don’t match.';return}
+  $('#sGo').disabled=true;m.textContent='Checking with GitHub…';
+  gh={owner:user,repo,token};
+  try{
+    const r=await api(repoBase());
+    if(!r){m.textContent='Can’t find '+user+'/'+repo+' with this token. Check the username, repository name and the token’s repository access.';gh=null}
+    else if(!r.private){m.textContent='That repository is public, so anyone could read your journal. Make it private on GitHub first.';gh=null}
+    else{
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      key=await deriveKey(pin,salt);
+      store.set(VAULT,{salt:b64(salt),box:await seal(gh)});
+      $('#setupForm').reset();m.textContent='';
+      await enterApp();
+    }
+  }catch(e){m.textContent=ghError(e);gh=null}
+  $('#sGo').disabled=false;
+};
+
+$('#lockForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const m=$('#lMsg'),pin=$('#lPin').value;
+  if(Date.now()<waitUntil){m.textContent='Too many tries. Please wait '+Math.ceil((waitUntil-Date.now())/1000)+' seconds.';return}
+  const v=store.get(VAULT);if(!v){show('vSetup');return}
+  $('#lGo').disabled=true;m.textContent='';
+  try{
+    const k=await deriveKey(pin,unb64(v.salt));
+    gh=await unseal(k,v.box);key=k;fails=0;
+    await enterApp();
+  }catch(e){
+    fails++;$('#lPin').value='';
+    if(fails>=5){waitUntil=Date.now()+30000;fails=0;m.textContent='Wrong PIN. Please wait 30 seconds before trying again.'}
+    else m.textContent='Wrong PIN. Please try again.';
+  }
+  $('#lGo').disabled=false;
+};
+
+let resetArm=null;
+function armReset(btn,label){
+  if(!resetArm){btn.textContent='Tap again to disconnect (your entries stay safe on GitHub)';resetArm=setTimeout(()=>{resetArm=null;btn.textContent=label},4000);return false}
+  clearTimeout(resetArm);resetArm=null;btn.textContent=label;return true;
+}
+$('#lReset').onclick=()=>{if(armReset($('#lReset'),'Forgotten your PIN?')){store.set(VAULT,null);store.set(DRAFT,null);show('vSetup')}};
+$('#resetDev').onclick=()=>{if(armReset($('#resetDev'),'Disconnect this device')){store.set(VAULT,null);store.set(DRAFT,null);key=null;gh=null;entries=[];resetForm();show('vSetup')}};
+$('#lockBtn').onclick=lock;
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();if(key&&!editing)saveDraft()}
+  else if(key&&hiddenAt&&Date.now()-hiddenAt>LOCK_AFTER)lock();
+});
+
+async function enterApp(){
+  show('vApp');
+  $('#today').textContent=fmtDate(Date.now());
+  const d=store.get(DRAFT);
+  if(d){try{const x=await unseal(key,d);$('#title').value=x.title||'';$('#body').value=x.body||'';mood=x.mood||''}catch(e){}}
+  renderMoods();updateCount();
+  await refresh();
+}
+async function refresh(){
+  $('#status').textContent='Loading…';
+  try{entries=await loadAll();$('#status').textContent='Up to date'}
+  catch(e){$('#status').textContent='Offline';setMsg(ghError(e))}
+  render();
+}
+
+/* ---------- Writing and the list ---------- */
+function renderMoods(){
+  const box=$('#moods');box.textContent='';
+  MOODS.forEach(([name,c])=>{
+    const b=document.createElement('button');b.type='button';
+    b.setAttribute('aria-pressed',mood===name);
+    const d=document.createElement('span');d.className='dot';d.style.background=c;
+    b.append(d,document.createTextNode(name));
+    b.onclick=()=>{mood=mood===name?'':name;renderMoods();queueDraft()};
+    box.append(b);
+  });
+}
+function render(){
+  const q=$('#search').value.trim().toLowerCase();
+  const list=$('#list');list.textContent='';
+  const shown=entries.filter(e=>!q||((e.title||'')+' '+(e.body||'')+' '+(e.mood||'')).toLowerCase().includes(q));
+  $('#total').textContent=entries.length?entries.length+(entries.length===1?' entry':' entries'):'';
+  if(!shown.length){
+    const li=document.createElement('li');li.className='empty';
+    li.textContent=entries.length?'No entries match that search.':'Your entries will appear here once you save your first one.';
+    list.append(li);return;
+  }
+  shown.forEach(e=>{
+    const d=new Date(e.ts);
+    const li=document.createElement('li');li.className='entry';li.tabIndex=0;
+    const day=document.createElement('div');day.className='day';
+    const b=document.createElement('b');b.textContent=d.getDate();
+    const m=document.createElement('span');m.textContent=d.toLocaleDateString('en-GB',{month:'short'});
+    day.append(b,m);
+    const main=document.createElement('div');
+    const t=document.createElement('div');t.className='etitle';
+    const mc=MOODS.find(x=>x[0]===e.mood);
+    if(mc){const dot=document.createElement('span');dot.className='dot';dot.style.background=mc[1];t.append(dot)}
+    const tt=document.createElement('span');tt.className='t';tt.textContent=e.title||'Untitled';t.append(tt);
+    const s=document.createElement('div');s.className='snip';s.textContent=e.body||'';
+    const meta=document.createElement('div');meta.className='meta';
+    meta.textContent=d.toLocaleDateString('en-GB',{weekday:'short',year:'numeric'})+' · '+fmtTime(e.ts)+(e.mood?' · '+e.mood:'');
+    main.append(t,s,meta);li.append(day,main);
+    li.onclick=()=>startEdit(e);li.onkeydown=ev=>{if(ev.key==='Enter')startEdit(e)};
+    list.append(li);
+  });
+}
+function setMsg(t){$('#msg').textContent=t||''}
+function updateCount(){$('#count').textContent=words($('#body').value)+' words'}
+async function saveDraft(){if(!key)return;const t=$('#title').value,b=$('#body').value;store.set(DRAFT,(t||b)?await seal({title:t,body:b,mood}):null)}
+let dt;function queueDraft(){if(editing)return;clearTimeout(dt);dt=setTimeout(saveDraft,600)}
+function resetForm(){
+  editing=null;mood='';$('#title').value='';$('#body').value='';
+  $('#pageLabel').innerHTML='<b>New entry</b>';
+  $('#cancel').hidden=true;$('#del').hidden=true;$('#save').textContent='Save entry';
+  disarm();renderMoods();updateCount();
+}
+function startEdit(e){
+  editing=e.id;mood=e.mood||'';
+  $('#title').value=e.title||'';$('#body').value=e.body||'';
+  const lab=$('#pageLabel');lab.textContent='';
+  const b=document.createElement('b');b.textContent='Editing';
+  lab.append(b,document.createTextNode(' · '+fmtDate(e.ts)));
+  $('#cancel').hidden=false;$('#del').hidden=false;$('#save').textContent='Save changes';
+  disarm();renderMoods();updateCount();setMsg('');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function save(){
+  if(saving||!gh)return;
+  const body=$('#body').value.trim(),title=$('#title').value.trim();
+  if(!body&&!title){setMsg('Write something first.');return}
+  saving=true;$('#save').disabled=true;setMsg('Saving to GitHub…');
+  const now=Date.now();
+  const old=editing&&entries.find(x=>x.id===editing);
+  const id=editing||('e'+now+Math.random().toString(36).slice(2,7));
+  const rec={id,title,body,mood,ts:old?old.ts:now,updated:now};
+  try{
+    await writeYear(new Date(rec.ts).getFullYear(),list=>[...list.filter(x=>x.id!==id),rec].sort((a,b)=>b.ts-a.ts),old?'Edit entry':'New entry');
+    entries=[rec,...entries.filter(x=>x.id!==id)].sort((a,b)=>b.ts-a.ts);
+    store.set(DRAFT,null);resetForm();render();setMsg(old?'Changes saved.':'Entry saved.');
+  }catch(e){setMsg(ghError(e)+' Your text is still here.')}
+  saving=false;$('#save').disabled=false;
+}
+function disarm(){clearTimeout(delArm);delArm=null;$('#del').textContent='Delete'}
+async function del(){
+  if(!editing)return;
+  if(!delArm){$('#del').textContent='Tap again to delete';delArm=setTimeout(disarm,3000);return}
+  const e=entries.find(x=>x.id===editing);disarm();if(!e)return;
+  setMsg('Deleting…');
+  try{
+    await writeYear(new Date(e.ts).getFullYear(),list=>list.filter(x=>x.id!==e.id),'Delete entry');
+    entries=entries.filter(x=>x.id!==e.id);resetForm();render();setMsg('Entry deleted.');
+  }catch(err){setMsg(ghError(err))}
+}
+async function copyAll(){
+  if(!entries.length){setMsg('Nothing to copy yet.');return}
+  const txt=entries.map(e=>fmtDate(e.ts)+' '+fmtTime(e.ts)+(e.mood?' — feeling '+e.mood:'')+'\n'+(e.title?e.title+'\n':'')+e.body).join('\n\n———\n\n');
+  try{await navigator.clipboard.writeText(txt);$('#copyAll').textContent='Copied'}catch(e){$('#copyAll').textContent='Copy was blocked'}
+  setTimeout(()=>$('#copyAll').textContent='Copy all as text',3000);
+}
+$('#save').onclick=save;
+$('#cancel').onclick=()=>{resetForm();setMsg('')};
+$('#del').onclick=del;
+$('#copyAll').onclick=copyAll;
+$('#refresh').onclick=refresh;
+$('#search').oninput=render;
+['title','body'].forEach(k=>$('#'+k).addEventListener('input',()=>{updateCount();queueDraft()}));
+
+if(!window.crypto||!crypto.subtle){document.body.textContent='This browser can’t run the journal securely. Please open it from its https:// address.'}
+else show(store.get(VAULT)?'vLock':'vSetup');
+}
+</script>
+</body>
+</html>
