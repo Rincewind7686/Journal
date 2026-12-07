@@ -143,6 +143,28 @@ details.help ol{padding-left:20px;margin:6px 0}
 </section>
 
 <style>
+.intent{background:var(--paper);border-radius:24px;padding:16px 18px;margin-top:22px;border:1px solid var(--rule)}
+.ihead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ihead h2{font-size:22px}
+.ilist{list-style:none;margin:10px 0 0;padding:0}
+.ilist li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--rule)}
+.ilist li:first-child{border-top:0}
+.tick{width:44px;height:44px;border-radius:50%;padding:0;border:2px solid var(--sage);background:transparent}
+.tick svg{width:22px;height:22px;opacity:0}
+.tick[aria-pressed=true]{background:var(--sage);color:var(--onsage)}
+.tick[aria-pressed=true] svg{opacity:1}
+.iwhy{font:400 18px/1.3 Newsreader,Georgia,serif}
+.ido{font-size:15px;color:var(--soft);margin-top:2px}
+.iweek{font-size:13px;color:var(--deep);margin-top:4px}
+.iempty{color:var(--soft);font-size:15px;margin:8px 0 0}
+</style>
+<section class="intent" aria-labelledby="intH">
+  <div class="ihead"><h2 id="intH">Today's intentions</h2><span class="count" id="intCount"></span></div>
+  <ul class="ilist" id="intList"></ul>
+  <div class="msg" id="intMsg" role="status"></div>
+</section>
+
+<style>
 .page{background:var(--paper);border-radius:24px;padding:18px 18px 16px;margin-top:22px;box-shadow:0 1px 0 var(--rule),0 14px 32px -22px rgba(30,50,35,.4);animation:rise .4s ease-out}
 .pagehead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--soft);margin-bottom:8px}
 .pagehead b{color:var(--ink);font-weight:600;font-size:16px}
@@ -154,6 +176,11 @@ details.help ol{padding-left:20px;margin:6px 0}
 .moods button{font-weight:500;font-size:15px;padding:0 14px;border-radius:999px;background:var(--bg)}
 .moods button[aria-pressed=true]{border-color:var(--deep);background:var(--deep);color:var(--paper)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.bars i{width:4px;border-radius:2px;background:currentColor;opacity:.25}
+.bars i.on{opacity:1}
+.ehint{background:var(--sand);border-radius:14px;padding:10px 14px;font-size:15px;margin:-4px 0 12px}
+.ehint:empty{display:none}
 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .actions .primary{flex:1 1 160px}
 .count{font-size:13px;color:var(--soft)}
@@ -163,6 +190,9 @@ details.help ol{padding-left:20px;margin:6px 0}
   <input id="title" placeholder="Title (optional)" maxlength="160" autocomplete="off">
   <div class="moodq" id="moodq">How are you feeling?</div>
   <div class="moods" id="moods" role="group" aria-labelledby="moodq"></div>
+  <div class="moodq" id="energyq">Energy today</div>
+  <div class="moods" id="energy" role="group" aria-labelledby="energyq"></div>
+  <div class="ehint" id="ehint"></div>
   <textarea id="body" placeholder="Write freely. There's no right or wrong."></textarea>
   <div class="actions">
     <button class="primary" id="save">Save entry</button>
@@ -233,6 +263,30 @@ h2{font:600 24px/1.15 Newsreader,Georgia,serif;margin:0}
   </div>
 </details>
 
+<details class="panel" id="intPanel">
+  <summary>Your intentions and actions</summary>
+  <div class="pbody">
+    <p>Pair an intention with one small, specific action, such as “After my morning coffee, I will…”. Small and specific is easier to keep. Tick them off each day. There's no penalty for days you don't.</p>
+    <form id="intForm">
+      <label class="f" for="intWhy">Intention</label>
+      <input class="txt" id="intWhy" maxlength="160" placeholder="e.g. I prioritise my wellbeing">
+      <label class="f" for="intDo">Small action</label>
+      <input class="txt" id="intDo" maxlength="200" placeholder="e.g. After brushing my teeth, I will stretch for five minutes">
+      <button class="primary" type="submit" style="margin-top:12px;width:100%">Add intention</button>
+    </form>
+    <div class="moodq" style="margin-top:18px">Or start from a suggestion</div>
+    <div class="sugs" id="sugs"></div>
+    <ul class="mine" id="intMine"></ul>
+    <div class="msg" id="intMsg2" role="status"></div>
+  </div>
+</details>
+<style>
+.sugs{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.sugs button{justify-content:flex-start;text-align:left;font-weight:500;padding:10px 14px;background:var(--bg);line-height:1.35;flex-direction:column;align-items:flex-start;gap:2px}
+.sugs button b{font-family:Newsreader,Georgia,serif;font-size:17px;font-weight:600}
+.sugs button span{font-size:14px;color:var(--soft)}
+</style>
+
 <details class="panel">
   <summary>Backup and settings</summary>
   <div class="pbody">
@@ -264,6 +318,10 @@ const ICONS={
 const enc=new TextEncoder(),dec=new TextDecoder();
 let key=null,gh=null,entries=[],editing=null,mood='',saving=false,delArm=null,fails=0,waitUntil=0,hiddenAt=0;
 let mine=[],onlyMine=false,affOffset={daily:0,weekly:0,monthly:0},affBusy=false;
+let energy='',intents=[],intBusy=false;
+const ENERGY=[['Low',1,'A gentle day. Essentials only, nourishing food and rest. A low-energy day is just as valid as any other.'],['Normal',2,'A steady day. One main priority, one small task at home, and some time that is just for you.'],['High',3,'A full day. Make the most of it with exercise and focused work, but leave room to breathe.']];
+const SUGGEST=[['I prioritise my wellbeing.','After brushing my teeth, I will stretch for five minutes.'],['I deserve restful sleep.','I will put my phone away 30 minutes before bed.'],['I value the people I love.','I will message one friend or family member today.'],['I create a peaceful home.','I will tidy one small space rather than a whole room.'],['I keep my mind clear.','I will take a ten-minute walk without my phone.'],['I spend my time on what matters.','I will do my most important task before opening emails.']];
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const fmtDate=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -320,6 +378,10 @@ async function loadAffs(){
   mine=Array.isArray(data&&data.mine)?data.mine.filter(a=>a&&a.id&&typeof a.text==='string'&&AFF[a.period]):[];
   onlyMine=!!(data&&data.onlyMine);
 }
+async function loadIntents(){
+  const{data}=await readJSON('intentions.json',{});
+  intents=Array.isArray(data&&data.list)?data.list.filter(x=>x&&x.id&&typeof x.why==='string').map(x=>({id:String(x.id),why:x.why,act:String(x.act||''),done:Array.isArray(x.done)?x.done.filter(d=>typeof d==='string'):[]})):[];
+}
 function ghError(e){
   if(e&&e.status===401)return'GitHub didn’t accept the access token. It may have expired: disconnect this device and set it up with a new token.';
   if(e&&e.status===403)return'The token isn’t allowed to change this repository. Check it has “Contents: Read and write”.';
@@ -330,7 +392,7 @@ function ghError(e){
 function show(v){['vSetup','vLock','vApp'].forEach(id=>$('#'+id).hidden=id!==v)}
 function lock(){
   if(key&&!editing&&($('#title').value||$('#body').value))saveDraft();
-  key=null;gh=null;entries=[];mine=[];resetForm();$('#list').textContent='';$('#mine').textContent='';$('#affs').textContent='';$('#search').value='';
+  key=null;gh=null;entries=[];mine=[];intents=[];resetForm();$('#intList').textContent='';$('#intMine').textContent='';$('#list').textContent='';$('#mine').textContent='';$('#affs').textContent='';$('#search').value='';
   $('#lPin').value='';$('#lMsg').textContent='';show('vLock');
 }
 $('#setupForm').onsubmit=async ev=>{
@@ -392,18 +454,87 @@ async function enterApp(){
   $('#today').textContent=fmtDate(now);
   affOffset={daily:0,weekly:0,monthly:0};
   const d=store.get(DRAFT);
-  if(d){try{const x=await unseal(key,d);$('#title').value=x.title||'';$('#body').value=x.body||'';mood=x.mood||''}catch(e){}}
+  if(d){try{const x=await unseal(key,d);$('#title').value=x.title||'';$('#body').value=x.body||'';mood=x.mood||'';energy=x.energy||''}catch(e){}}
   renderMoods();updateCount();renderAffs();
   await refresh();
 }
 async function refresh(){
   $('#status').textContent='Loading…';
   try{
-    const[e]=await Promise.all([loadEntries(),loadAffs()]);
+    const[e]=await Promise.all([loadEntries(),loadAffs(),loadIntents()]);
     entries=e;$('#status').textContent='Up to date';$('#onlyMine').checked=onlyMine;
   }catch(err){$('#status').textContent='Offline';setMsg(ghError(err))}
-  render();renderAffs();renderMine();
+  render();renderAffs();renderMine();renderIntents();
 }
+
+/* ---------- Intentions and actions ---------- */
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function weekCount(it){
+  const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
+  const keys=new Set();for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);keys.add(dayKey(d))}
+  return it.done.filter(k=>keys.has(k)).length;
+}
+function renderIntents(){
+  const today=dayKey(),ul=$('#intList');ul.textContent='';
+  if(!intents.length){
+    const p=document.createElement('li');p.className='iempty';p.style.display='block';
+    p.textContent='No intentions yet. Open “Your intentions and actions” below to add one, or pick a suggestion.';
+    ul.append(p);$('#intCount').textContent='';
+  }
+  let doneToday=0;
+  intents.forEach(it=>{
+    const on=it.done.includes(today);if(on)doneToday++;
+    const li=document.createElement('li');
+    const b=document.createElement('button');b.className='tick';b.innerHTML=TICK;
+    b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Done today: ':'Mark done today: ')+it.act);
+    b.onclick=()=>toggleIntent(it.id);
+    const t=document.createElement('div');
+    const w=document.createElement('div');w.className='iwhy';w.textContent=it.why;
+    const a=document.createElement('div');a.className='ido';a.textContent=it.act;
+    const wk=document.createElement('div');wk.className='iweek';const n=weekCount(it);
+    wk.textContent=n?('Done '+n+(n===1?' day':' days')+' this week'):'Not ticked yet this week, and that’s fine';
+    t.append(w,a,wk);li.append(b,t);ul.append(li);
+  });
+  if(intents.length)$('#intCount').textContent=doneToday+' of '+intents.length+' done today';
+  const m=$('#intMine');m.textContent='';
+  intents.forEach(it=>{
+    const li=document.createElement('li');
+    const t=document.createElement('div');t.className='mt';t.textContent=it.why;
+    const s=document.createElement('span');s.className='mp';s.textContent=it.act;t.append(s);
+    const b=document.createElement('button');b.textContent='Remove';
+    b.onclick=()=>saveIntents(intents.filter(x=>x.id!==it.id),'Removed.');
+    li.append(t,b);m.append(li);
+  });
+  const sg=$('#sugs');sg.textContent='';
+  SUGGEST.filter(([w])=>!intents.some(x=>x.why===w)).forEach(([w,a])=>{
+    const b=document.createElement('button');b.type='button';
+    const bb=document.createElement('b');bb.textContent=w;const sp=document.createElement('span');sp.textContent=a;
+    b.append(bb,sp);b.onclick=()=>addIntent(w,a);sg.append(b);
+  });
+}
+async function saveIntents(next,okMsg){
+  if(intBusy||!gh)return false;
+  intBusy=true;$('#intMsg2').textContent='Saving…';
+  try{
+    await writeJSON('intentions.json',{},()=>({list:next}),'Update intentions');
+    intents=next;renderIntents();$('#intMsg2').textContent=okMsg||'';$('#intMsg').textContent='';intBusy=false;return true;
+  }catch(e){$('#intMsg2').textContent=ghError(e);$('#intMsg').textContent=ghError(e);intBusy=false;return false}
+}
+function addIntent(why,act){
+  why=why.trim();act=act.trim();
+  if(!why||!act){$('#intMsg2').textContent='Please fill in both the intention and the small action.';return Promise.resolve(false)}
+  return saveIntents([...intents,{id:'i'+Date.now()+Math.random().toString(36).slice(2,6),why,act,done:[]}],'Added. It now appears in Today’s intentions.');
+}
+async function toggleIntent(id){
+  const today=dayKey();
+  const next=intents.map(x=>{if(x.id!==id)return x;const has=x.done.includes(today);return{...x,done:has?x.done.filter(d=>d!==today):[...x.done,today].slice(-400)}});
+  $('#intMsg').textContent='';
+  await saveIntents(next,'');
+}
+$('#intForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  if(await addIntent($('#intWhy').value,$('#intDo').value)){$('#intWhy').value='';$('#intDo').value=''}
+};
 
 /* ---------- Affirmations ---------- */
 function periodInfo(p){
@@ -493,6 +624,17 @@ function renderMoods(){
     b.onclick=()=>{mood=mood===name?'':name;renderMoods();queueDraft()};
     box.append(b);
   });
+  const eb=$('#energy');eb.textContent='';
+  ENERGY.forEach(([name,lvl])=>{
+    const b=document.createElement('button');b.type='button';
+    b.setAttribute('aria-pressed',energy===name);
+    const bars=document.createElement('span');bars.className='bars';bars.setAttribute('aria-hidden','true');
+    [1,2,3].forEach(i=>{const x=document.createElement('i');x.style.height=(4+i*3)+'px';if(i<=lvl)x.className='on';bars.append(x)});
+    b.append(bars,document.createTextNode(name));
+    b.onclick=()=>{energy=energy===name?'':name;renderMoods();queueDraft()};
+    eb.append(b);
+  });
+  const e=ENERGY.find(x=>x[0]===energy);$('#ehint').textContent=e?e[2]:'';
 }
 function daysThisMonth(){
   const now=new Date();
@@ -502,7 +644,7 @@ function render(){
   $('#stEntries').textContent=entries.length;$('#stMonth').textContent=daysThisMonth();
   const q=$('#search').value.trim().toLowerCase();
   const list=$('#list');list.textContent='';
-  const shown=entries.filter(e=>!q||((e.title||'')+' '+(e.body||'')+' '+(e.mood||'')).toLowerCase().includes(q));
+  const shown=entries.filter(e=>!q||((e.title||'')+' '+(e.body||'')+' '+(e.mood||'')+' '+(e.energy||'')).toLowerCase().includes(q));
   $('#total').textContent=entries.length?entries.length+(entries.length===1?' entry':' entries'):'';
   if(!shown.length){
     const li=document.createElement('li');li.className='empty';
@@ -523,7 +665,7 @@ function render(){
     const tt=document.createElement('span');tt.className='t';tt.textContent=e.title||'Untitled';t.append(tt);
     const s=document.createElement('div');s.className='snip';s.textContent=e.body||'';
     const meta=document.createElement('div');meta.className='meta';
-    meta.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+fmtTime(e.ts)+(e.mood?' · '+e.mood:'');
+    meta.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+fmtTime(e.ts)+(e.mood?' · '+e.mood:'')+(e.energy?' · '+e.energy+' energy':'');
     main.append(t,s,meta);li.append(day,main);
     li.onclick=()=>startEdit(e);li.onkeydown=ev=>{if(ev.key==='Enter')startEdit(e)};
     list.append(li);
@@ -531,16 +673,16 @@ function render(){
 }
 function setMsg(t){$('#msg').textContent=t||''}
 function updateCount(){$('#count').textContent=words($('#body').value)+' words'}
-async function saveDraft(){if(!key)return;const t=$('#title').value,b=$('#body').value;store.set(DRAFT,(t||b)?await seal({title:t,body:b,mood}):null)}
+async function saveDraft(){if(!key)return;const t=$('#title').value,b=$('#body').value;store.set(DRAFT,(t||b)?await seal({title:t,body:b,mood,energy}):null)}
 let dt;function queueDraft(){if(editing)return;clearTimeout(dt);dt=setTimeout(saveDraft,600)}
 function resetForm(){
-  editing=null;mood='';$('#title').value='';$('#body').value='';
+  editing=null;mood='';energy='';$('#title').value='';$('#body').value='';
   $('#pageLabel').innerHTML='<b>New entry</b>';
   $('#cancel').hidden=true;$('#del').hidden=true;$('#save').textContent='Save entry';
   disarm();renderMoods();updateCount();
 }
 function startEdit(e){
-  editing=e.id;mood=e.mood||'';
+  editing=e.id;mood=e.mood||'';energy=e.energy||'';
   $('#title').value=e.title||'';$('#body').value=e.body||'';
   const lab=$('#pageLabel');lab.textContent='';
   const b=document.createElement('b');b.textContent='Editing';
@@ -557,7 +699,7 @@ async function save(){
   const now=Date.now();
   const old=editing&&entries.find(x=>x.id===editing);
   const id=editing||('e'+now+Math.random().toString(36).slice(2,7));
-  const rec={id,title,body,mood,ts:old?old.ts:now,updated:now};
+  const rec={id,title,body,mood,energy,ts:old?old.ts:now,updated:now};
   try{
     await writeJSON(yearFile(new Date(rec.ts).getFullYear()),[],list=>[...(Array.isArray(list)?list:[]).filter(x=>x.id!==id),rec].sort((a,b)=>b.ts-a.ts),old?'Edit entry':'New entry');
     entries=[rec,...entries.filter(x=>x.id!==id)].sort((a,b)=>b.ts-a.ts);
@@ -578,7 +720,7 @@ async function del(){
 }
 async function copyAll(){
   if(!entries.length){setMsg('Nothing to copy yet.');return}
-  const txt=entries.map(e=>fmtDate(e.ts)+' '+fmtTime(e.ts)+(e.mood?' — feeling '+e.mood:'')+'\n'+(e.title?e.title+'\n':'')+e.body).join('\n\n———\n\n');
+  const txt=entries.map(e=>fmtDate(e.ts)+' '+fmtTime(e.ts)+(e.mood?' — feeling '+e.mood:'')+(e.energy?', '+e.energy.toLowerCase()+' energy':'')+'\n'+(e.title?e.title+'\n':'')+e.body).join('\n\n———\n\n');
   try{await navigator.clipboard.writeText(txt);$('#copyAll').textContent='Copied'}catch(e){$('#copyAll').textContent='Copy was blocked'}
   setTimeout(()=>$('#copyAll').textContent='Copy all entries as text',3000);
 }
