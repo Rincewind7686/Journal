@@ -760,6 +760,7 @@ const enc=new TextEncoder(),dec=new TextDecoder();
 let key=null,gh=null,entries=[],editing=null,mood='',saving=false,delArm=null,fails=0,waitUntil=0,hiddenAt=0;
 let mine=[],onlyMine=false,affOffset={daily:0,weekly:0,monthly:0},affBusy=false;
 let intents=[],plan=JSON.parse(JSON.stringify(DEFAULT_PLAN)),days={},notes=[],weeks={},curTab='tToday',shownDay='';
+let emptyArm={note:false,ref:false};
 let nKind='thought',nEditing=null,nFilter='all',nLimit=30,calMonth=null,calSel='',fmTarget='',fmPick='',wkNextPick='',noteBusy=false;
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -1367,14 +1368,24 @@ async function saveDated(fileFor,old,rec,msg){
   await writeJSON(fileFor(ny),[],list=>[...(Array.isArray(list)?list:[]).filter(x=>x.id!==rec.id),clean(rec)].sort((a,b)=>b.ts-a.ts),(old?'Edit ':'New ')+msg);
   rec._y=ny;
 }
-function resetNote(){nEditing=null;$('#noteText').value='';$('#noteSave').textContent='Save to my journal';$('#noteCancel').hidden=true;setDateInput('note',dayKey())}
+function resetNote(){emptyArm.note=false;nEditing=null;$('#noteText').value='';$('#noteSave').textContent='Save to my journal';$('#noteCancel').hidden=true;setDateInput('note',dayKey())}
 async function saveNoteDraft(){if(!key)return;const t=$('#noteText').value;store.set(NDRAFT,t?await seal({text:t,kind:nKind}):null)}
 let ndt;function saveNoteDraftSoon(){if(nEditing)return;clearTimeout(ndt);ndt=setTimeout(saveNoteDraft,600)}
-$('#noteText').addEventListener('input',saveNoteDraftSoon);
+$('#noteText').addEventListener('input',()=>{if(emptyArm.note){emptyArm.note=false;$('#noteSave').textContent=nEditing?'Save changes':'Save to my journal';$('#noteMsg').textContent=''}saveNoteDraftSoon()});
 $('#noteCancel').onclick=()=>{resetNote();$('#noteMsg').textContent=''};
 $('#noteSave').onclick=async()=>{
   if(noteBusy||!gh)return;
-  const text=$('#noteText').value.trim();if(!text){$('#noteMsg').textContent='Write something first.';return}
+  const text=$('#noteText').value.trim();
+  if(!text){
+    const old0=nEditing&&notes.find(n=>n.id===nEditing);
+    if(!old0){$('#noteMsg').textContent='Write something first.';return}
+    if(!emptyArm.note){emptyArm.note=true;$('#noteMsg').textContent='This note is now empty. Tap “Delete this note” to remove it, or Cancel to keep it.';$('#noteSave').textContent='Delete this note';return}
+    emptyArm.note=false;noteBusy=true;$('#noteSave').disabled=true;$('#noteMsg').textContent='Deleting…';
+    try{await writeJSON(noteFile(fileYear(old0)),[],list=>(Array.isArray(list)?list:[]).filter(x=>x.id!==old0.id),'Delete note');notes=notes.filter(x=>x.id!==old0.id);store.set(NDRAFT,null);resetNote();$('#noteMsg').textContent='Note deleted.';renderJournal();renderAffs()}
+    catch(e){$('#noteMsg').textContent=ghError(e)}
+    noteBusy=false;$('#noteSave').disabled=false;return;
+  }
+  emptyArm.note=false;
   noteBusy=true;$('#noteSave').disabled=true;$('#noteMsg').textContent='Saving…';
   const old=nEditing&&notes.find(n=>n.id===nEditing);
   const k=getDate('note');
@@ -1566,7 +1577,7 @@ const hasDraft=()=>!!($('#title').value||$('#body').value||$('#well').value);
 async function saveDraft(){if(!key)return;store.set(DRAFT,hasDraft()||mood?await seal({title:$('#title').value,body:$('#body').value,well:$('#well').value,mood}):null)}
 let dt;function queueDraft(){if(editing)return;clearTimeout(dt);dt=setTimeout(saveDraft,600)}
 function resetForm(){
-  editing=null;mood='';$('#title').value='';$('#body').value='';$('#well').value='';
+  emptyArm.ref=false;editing=null;mood='';$('#title').value='';$('#body').value='';$('#well').value='';
   $('#pageLabel').innerHTML='<b>New entry</b>';$('#refH').textContent='My evening reflection';$('#refSub').textContent='A moment just for me';
   $('#cancel').hidden=true;$('#del').hidden=true;$('#save').textContent='Save my reflection';
   setDateInput('ref',dayKey());disarm();renderFaces();updateCount();
@@ -1583,7 +1594,16 @@ function startEdit(e){
 async function save(){
   if(saving||!gh)return;
   const body=$('#body').value.trim(),title=$('#title').value.trim(),well=$('#well').value.trim();
-  if(!body&&!title&&!well&&!mood){setMsg('Choose how your day was, or write something first.');return}
+  if(!body&&!title&&!well&&!mood){
+    if(!editing){setMsg('Choose how your day was, or write something first.');return}
+    if(!emptyArm.ref){emptyArm.ref=true;setMsg('This reflection is now empty. Tap “Delete this reflection” to remove it, or Cancel to keep it.');$('#save').textContent='Delete this reflection';return}
+    emptyArm.ref=false;const e=entries.find(x=>x.id===editing);if(!e)return;
+    saving=true;$('#save').disabled=true;setMsg('Deleting…');
+    try{await writeJSON(yearFile(fileYear(e)),[],list=>(Array.isArray(list)?list:[]).filter(x=>x.id!==e.id),'Delete entry');entries=entries.filter(x=>x.id!==e.id);store.set(DRAFT,null);resetForm();render();renderAffs();setMsg('Reflection deleted.')}
+    catch(err){setMsg(ghError(err))}
+    saving=false;$('#save').disabled=false;return;
+  }
+  emptyArm.ref=false;
   saving=true;$('#save').disabled=true;setMsg('Saving to GitHub…');
   const now=Date.now();
   const old=editing&&entries.find(x=>x.id===editing);
@@ -1725,7 +1745,7 @@ $('#del').onclick=del;
 $('#copyAll').onclick=copyAll;
 $('#refresh').onclick=refresh;
 $('#search').oninput=render;
-['title','body','well'].forEach(k=>$('#'+k).addEventListener('input',()=>{updateCount();queueDraft()}));
+['title','body','well'].forEach(k=>$('#'+k).addEventListener('input',()=>{if(emptyArm.ref){emptyArm.ref=false;$('#save').textContent=editing?'Save changes':'Save my reflection';setMsg('')}updateCount();queueDraft()}));
 
 if(!window.crypto||!crypto.subtle){document.body.textContent='This browser can’t run the journal securely. Please open it from its https:// address.'}
 else show(store.get(VAULT)?'vLock':'vSetup');
