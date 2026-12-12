@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Journal">
+<meta name="theme-color" content="#f5f2ea">
+<meta name="robots" content="noindex">
+<title>My Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm, restorative — a wellbeing notebook kept by a window
+   IDEA: a linen-covered journal with five sections: Today, Journal, Plan, Reflect, Growth
+   PICTURE: soft sage and sand cards, ruled writing page, gentle tick circles
+   COLOUR and TYPE: cream paper, sage green, deep forest ink, sand and blush cards; Newsreader for words, Figtree for controls
+   LAYOUT: single column, thumb-friendly, tab bar at the bottom like a phone app */
+:root{color-scheme:light dark;--bg:light-dark(#f5f2ea,#121a15);--paper:light-dark(#fffdf8,#1b251e);--sand:light-dark(#efe6d5,#25302a);--blush:light-dark(#f2e4da,#2e2723);--mist:light-dark(#e3eadf,#223026);--ink:light-dark(#22362a,#eef1ea);--soft:light-dark(#62705f,#a4b3a2);--rule:light-dark(#e4dfd2,#2d3a31);--sage:light-dark(#6f8f72,#9fbf9f);--deep:light-dark(#3d5c45,#bcd6b9);--onsage:light-dark(#ffffff,#132018)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.wrap{max-width:720px;margin:0 auto;padding:12px 16px calc(110px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+button,.btn{cursor:pointer;min-height:44px;border-radius:14px;border:1px solid var(--rule);background:var(--paper);padding:0 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.primary{background:var(--sage);color:var(--onsage);border-color:var(--sage);font-size:17px}
+.primary:disabled{opacity:.6}
+.wide{width:100%}
+.msg{font-size:14px;color:var(--deep);min-height:20px;margin-top:8px}
+h1{font:600 34px/1.08 Newsreader,Georgia,serif;margin:0;text-wrap:balance;color:var(--deep)}
+h2{font:600 22px/1.2 Figtree,system-ui,sans-serif;margin:0}
+h3{font:600 18px/1.25 Figtree,system-ui,sans-serif;margin:0}
+.sub{color:var(--soft);font-size:15px;margin:6px 0 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.cover{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--sage) 28%,transparent),transparent 70%)}
+.card{width:100%;max-width:420px;background:var(--paper);border-radius:26px;padding:28px 22px;box-shadow:0 18px 44px -24px rgba(30,50,35,.45);animation:rise .4s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.card p{color:var(--soft);margin:8px 0 18px}
+.clasp{width:58px;height:58px;border-radius:50%;background:var(--sage);display:grid;place-items:center;margin-bottom:16px}
+.clasp svg{width:26px;height:26px}
+.pin{width:100%;height:60px;border-radius:16px;border:1px solid var(--rule);background:var(--bg);text-align:center;font-size:28px;letter-spacing:.5em;padding-left:.5em}
+.card .primary{width:100%;margin-top:12px}
+.link{background:none;border:0;color:var(--soft);font-weight:500;text-decoration:underline;padding:0 4px;margin-top:10px}
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.txt{width:100%;height:48px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);padding:0 14px;font-size:16px}
+.hint{font-size:13px;color:var(--soft);margin-top:4px}
+details.help{margin-top:14px;font-size:14px;color:var(--soft)}
+details.help summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px}
+details.help ol{padding-left:20px;margin:6px 0}
+</style>
+
+<section class="cover" id="vSetup" hidden>
+  <form class="card" id="setupForm" autocomplete="off">
+    <div class="clasp" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1>Set up your journal</h1>
+    <p>Connect this device to your private GitHub folder, then choose a PIN. You only do this once on each phone or computer.</p>
+    <label class="f" for="sUser">GitHub username</label>
+    <input class="txt" id="sUser" autocapitalize="off" spellcheck="false" required>
+    <label class="f" for="sRepo">Private repository name</label>
+    <input class="txt" id="sRepo" value="journal-entries" autocapitalize="off" spellcheck="false" required>
+    <label class="f" for="sToken">Access token</label>
+    <input class="txt" id="sToken" type="password" autocapitalize="off" spellcheck="false" required>
+    <div class="hint">Starts with <b>github_pat_</b>. It is scrambled with your PIN before being kept on this device.</div>
+    <label class="f" for="sPin">Choose a PIN (4 to 8 digits)</label>
+    <input class="pin" id="sPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" required>
+    <label class="f" for="sPin2">Type the PIN again</label>
+    <input class="pin" id="sPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" required>
+    <button class="primary" id="sGo" type="submit">Connect</button>
+    <div class="msg" id="sMsg" role="status"></div>
+    <details class="help">
+      <summary>Where do I get the token?</summary>
+      <ol>
+        <li>On GitHub, open Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li>
+        <li>Repository access: <b>Only select repositories</b> → pick your private journal repository.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+        <li>Generate, copy the token and paste it above.</li>
+      </ol>
+    </details>
+  </form>
+</section>
+
+<section class="cover" id="vLock" hidden>
+  <form class="card" id="lockForm" autocomplete="off">
+    <div class="clasp" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1>My Journal</h1>
+    <p>Enter your PIN to open.</p>
+    <input class="pin" id="lPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="PIN" autofocus>
+    <button class="primary" id="lGo" type="submit">Unlock</button>
+    <div class="msg" id="lMsg" role="status"></div>
+    <button class="link" id="lReset" type="button">Forgotten your PIN?</button>
+  </form>
+</section>
+
+<div id="vApp" hidden>
+<style>
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);font-weight:500}
+.brand svg{width:22px;height:22px;color:var(--sage)}
+.barr{display:flex;align-items:center;gap:10px}
+.status{font-size:13px;color:var(--soft)}
+.lockb{min-height:40px;padding:0 12px;font-size:14px}
+.tab{animation:rise .3s ease-out}
+.head{margin-bottom:18px}
+.head h1 .leaf{display:inline-block;width:30px;height:30px;vertical-align:-4px;margin-left:6px;color:var(--sage)}
+.block{margin-top:26px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.count{font-size:14px;color:var(--soft)}
+.lk{background:none;border:0;padding:0 4px;min-height:32px;color:var(--deep);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.rule{height:1px;background:var(--rule);margin:24px 0 0}
+.care{background:var(--blush);border-radius:18px;padding:14px 16px;margin-top:14px;font-size:16px}
+.care b{display:block;margin-bottom:4px}
+.care a{color:var(--deep);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;border-radius:999px;padding:0 16px;font-weight:500;font-size:15px;background:var(--paper)}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--paper)}
+.chip.sug{border-color:var(--sage);border-width:1.5px}
+.insight{background:var(--mist);border-radius:18px;padding:14px 16px;margin-top:14px;font-size:16px}
+.insight .arow{margin-top:10px}
+</style>
+<div class="wrap">
+<header class="bar">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9M12 12c-1-3-4-4-6-4 0 3 2 5 6 4zM12 12c1-3 4-4 6-4 0 3-2 5-6 4zM12 8c-1.5-1.5-2-3-2-4.5 1.2 0 2 .6 2 1.3 0-.7.8-1.3 2-1.3 0 1.5-.5 3-2 4.5z"/></svg><span id="brandTxt">My journey</span></div>
+  <div class="barr"><span class="status" id="status"></span><button class="lockb" id="lockBtn" aria-label="Lock journal"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</button></div>
+</header>
+
+<!-- ================= TODAY ================= -->
+<style>
+.aff{border-radius:24px;padding:18px 18px 14px;background:var(--mist)}
+.aff.sand{background:var(--sand)}.aff.blush{background:var(--blush)}
+.alabel{font-size:13px;font-weight:600;color:var(--soft)}
+.atext{font:600 24px/1.3 Newsreader,Georgia,serif;color:var(--deep);margin:6px 0 8px;text-wrap:pretty}
+.aff.small .atext{font-size:20px;font-weight:400;color:var(--ink)}
+.why{font-size:14px;color:var(--soft);margin:0 0 12px;display:flex;gap:6px;align-items:flex-start}
+.why:empty{display:none}
+.why svg{width:16px;height:16px;flex:none;margin-top:3px;color:var(--sage)}
+.arow{display:flex;gap:8px;flex-wrap:wrap}
+.abtn{min-height:40px;font-size:14px;padding:0 12px;background:color-mix(in srgb,var(--paper) 70%,transparent);border-color:transparent}
+.focusrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:8px 8px 8px 14px}
+.focusrow span{font-size:15px}
+.focusrow b{color:var(--deep)}
+.focusrow button{min-height:38px;font-size:14px;padding:0 12px}
+.seg{display:flex;gap:6px;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:4px;width:max-content;max-width:100%}
+.seg button{border:0;border-radius:999px;min-height:40px;padding:0 18px;background:transparent;color:var(--soft);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--mist);color:var(--deep)}
+.ehint{color:var(--soft);font-size:15px;margin:10px 0 0;min-height:22px}
+.prog{height:8px;border-radius:99px;background:var(--rule);overflow:hidden;margin-bottom:6px}
+.prog i{display:block;height:100%;background:var(--sage);border-radius:99px;transition:width .3s}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;align-items:center;gap:14px;padding:6px 0}
+.tick{width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;border:2px solid var(--rule);background:transparent;flex:none}
+.tick svg{width:20px;height:20px;opacity:0}
+.tick[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:var(--onsage)}
+.tick[aria-pressed=true] svg{opacity:1}
+.ctext{font-size:18px;line-height:1.35}
+.done .ctext{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--sage)}
+.pri{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pri input{flex:1;height:52px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);padding:0 20px;font-size:17px}
+.pri.done input{color:var(--soft);text-decoration:line-through}
+.ilist{list-style:none;margin:0;padding:0}
+.ilist li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;padding:10px 0;border-top:1px solid var(--rule)}
+.ilist li:first-child{border-top:0}
+.iwhy{font:400 18px/1.3 Newsreader,Georgia,serif}
+.ido{font-size:15px;color:var(--soft);margin-top:2px}
+.iweek{font-size:13px;color:var(--deep);margin-top:4px}
+.iempty{color:var(--soft);font-size:15px;display:block!important}
+.outline{width:100%;background:transparent;border:1.5px solid var(--rule);border-radius:999px;min-height:52px;font-size:17px;margin-top:22px}
+.plancard{background:var(--sand);border-radius:22px;padding:16px 18px}
+.plancard .ptop{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--soft);font-weight:600}
+.plancard .pstep{display:flex;gap:14px;align-items:center;margin-top:10px}
+.plancard .pstep span{font:400 19px/1.35 Newsreader,Georgia,serif}
+.dots7{display:flex;gap:6px;margin-top:12px}
+.dots7 i{width:100%;height:6px;border-radius:99px;background:color-mix(in srgb,var(--deep) 15%,transparent)}
+.dots7 i.on{background:var(--sage)}
+.dots7 i.now{outline:2px solid var(--deep);outline-offset:1px}
+</style>
+<section class="tab" id="tToday" aria-label="Today">
+  <div class="head"><h1><span id="greet">Good day</span><svg class="leaf" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M16 28V12M16 18c-3-4-8-5-11-4 1 5 6 7 11 4zM16 14c3-4 8-5 11-4-1 5-6 7-11 4zM16 12c-2-2-3-5-2-8 3 1 4 5 2 8z"/></svg></h1><p class="sub" id="todayDate"></p></div>
+
+  <div class="aff" id="affDaily"><div class="alabel">Today's affirmation</div><p class="atext"></p><p class="why"></p><div class="arow"><button class="abtn" data-a="next">Show another</button><button class="abtn" data-a="reflect">Reflect on this</button></div></div>
+  <div class="focusrow"><span id="focusTxt">No focus chosen for today</span><button id="focusBtn">Choose</button></div>
+
+  <div class="block" id="planToday" hidden></div>
+
+  <div class="block">
+    <h3>How is your energy today?</h3>
+    <div class="seg" id="energy" role="group" aria-label="Energy today" style="margin-top:10px"></div>
+    <p class="ehint" id="ehint"></p>
+  </div>
+
+  <div class="block">
+    <div class="bhead"><h2>My daily routine</h2><span class="count" id="rCount"></span></div>
+    <div class="prog" aria-hidden="true"><i id="rProg" style="width:0"></i></div>
+    <ul class="checks" id="routine"></ul>
+    <button class="lk" data-go="tPlan" data-to="routineEdit">Change my routine</button>
+  </div>
+  <div class="rule"></div>
+
+  <div class="block">
+    <div class="bhead"><h2>My three priorities</h2><span class="count" id="pCount"></span></div>
+    <div id="pris"></div>
+    <div class="msg" id="dayMsg" role="status"></div>
+  </div>
+
+  <div class="block">
+    <div class="bhead"><h2>Today's intentions</h2><span class="count" id="intCount"></span></div>
+    <ul class="ilist" id="intList"></ul>
+    <div class="msg" id="intMsg" role="status"></div>
+  </div>
+
+  <button class="outline" data-go="tJournal">Write in my journal</button>
+  <button class="outline" style="margin-top:10px" data-go="tReflect">Evening check-in</button>
+</section>
+
+<!-- ================= JOURNAL ================= -->
+<style>
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:600px){.kinds{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kind{min-height:52px;border-radius:16px;justify-content:flex-start;padding:0 12px;font-weight:500;font-size:15px;text-align:left;line-height:1.2}
+.kind .kd{width:12px;height:12px;border-radius:50%;flex:none}
+.kind[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--paper)}
+.notebox{width:100%;min-height:150px;border-radius:20px;border:1px solid var(--rule);background:var(--paper);padding:14px 16px;font:17px/1.55 Newsreader,Georgia,serif;resize:vertical;margin-top:12px}
+.nactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.nactions .primary{flex:1 1 200px;border-radius:999px;min-height:50px}
+.nactions button:not(.primary){border-radius:999px}
+.cal{background:var(--paper);border:1px solid var(--rule);border-radius:22px;padding:12px}
+.calhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.calhead b{font-size:17px}
+.calhead button{min-height:40px;width:44px;padding:0;border-radius:12px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calgrid .dw{font-size:12px;color:var(--soft);padding:2px 0}
+.cd{min-height:46px;border-radius:12px;border:0;background:transparent;padding:4px 0;flex-direction:column;gap:3px;font-weight:500;font-size:15px}
+.cd.has{background:var(--mist)}
+.cd.today{outline:2px solid var(--sage);outline-offset:-2px}
+.cd[aria-pressed=true]{background:var(--deep);color:var(--paper)}
+.cd .cdots{display:flex;gap:3px;height:7px}
+.cd .cdots i{width:7px;height:7px;border-radius:50%}
+.dayview{margin-top:14px}
+.dv{list-style:none;margin:0;padding:0}
+.dv li{padding:12px 0;border-top:1px solid var(--rule)}
+.dv li:first-child{border-top:0}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--soft)}
+.tag i{width:10px;height:10px;border-radius:50%}
+.ntext{font:400 17px/1.5 Newsreader,Georgia,serif;margin:4px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere}
+.nmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.nmeta .btns{display:flex;gap:6px}
+.nmeta button{min-height:36px;font-size:13px;padding:0 10px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{min-height:38px;border-radius:999px;font-size:14px;padding:0 14px;font-weight:500}
+.filters button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--paper)}
+#nSearch{width:100%;height:46px;border-radius:14px;border:1px solid var(--rule);background:var(--paper);padding:0 14px;font-size:16px;margin-bottom:8px}
+</style>
+<section class="tab" id="tJournal" aria-label="Journal" hidden>
+  <div class="head"><h1>My journal</h1><p class="sub">A space for anything on your mind. What you write here helps shape your affirmations.</p></div>
+
+  <h3 id="kindq">What would you like to write about?</h3>
+  <div class="kinds" id="kinds" role="group" aria-labelledby="kindq" style="margin-top:10px"></div>
+  <textarea class="notebox" id="noteText" aria-label="Your note"></textarea>
+  <div class="nactions">
+    <button class="primary" id="noteSave">Save to my journal</button>
+    <button id="noteCancel" hidden>Cancel</button>
+  </div>
+  <div class="msg" id="noteMsg" role="status"></div>
+  <div id="noteInsight"></div>
+
+  <div class="block" style="margin-top:34px">
+    <div class="bhead"><h2>Look back</h2><span class="count">Tap a day</span></div>
+    <div class="cal">
+      <div class="calhead"><button id="calPrev" aria-label="Previous month">‹</button><b id="calTitle"></b><button id="calNext" aria-label="Next month">›</button></div>
+      <div class="calgrid" id="calGrid"></div>
+    </div>
+    <div class="dayview"><h3 id="dvTitle"></h3><ul class="dv" id="dvList"></ul></div>
+  </div>
+
+  <div class="block" style="margin-top:34px">
+    <div class="bhead"><h2>All my notes</h2><span class="count" id="nTotal"></span></div>
+    <div class="filters" id="nFilters"></div>
+    <input id="nSearch" type="search" placeholder="Search my notes" aria-label="Search notes">
+    <ul class="dv" id="nList"></ul>
+    <button class="lk" id="nMore" hidden>Show more</button>
+  </div>
+</section>
+
+<!-- ================= PLAN ================= -->
+<style>
+.areas{list-style:none;margin:18px 0 0;padding:0}
+.areas li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
+.aicon{width:52px;height:52px;border-radius:16px;background:var(--sand);display:grid;place-items:center;color:var(--deep)}
+.aicon svg{width:24px;height:24px}
+.aname{font-weight:600;font-size:18px}
+.afocus{width:100%;border:0;border-bottom:1px dashed transparent;background:transparent;font-size:16px;color:var(--soft);padding:2px 0;min-height:32px}
+.afocus:hover,.afocus:focus{border-bottom-color:var(--rule);color:var(--ink)}
+.afocus::placeholder{color:var(--soft);opacity:.7;font-style:italic}
+.panel{background:var(--paper);border-radius:22px;margin-top:18px;border:1px solid var(--rule)}
+.panel>summary{list-style:none;cursor:pointer;padding:16px 18px;font:600 18px/1.2 Figtree,sans-serif;display:flex;justify-content:space-between;align-items:center;min-height:56px}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary::after{content:"+";font:400 26px/1 Figtree,sans-serif;color:var(--sage)}
+.panel[open]>summary::after{content:"–"}
+.pbody{padding:0 18px 18px}
+.pbody p{color:var(--soft);font-size:15px;margin:0 0 12px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+@media(max-width:560px){.addrow{grid-template-columns:minmax(0,1fr) auto}.addrow>:first-child{grid-column:1/-1}}
+.addrow textarea,.addrow input{min-height:48px;height:48px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);padding:12px 14px;font-size:16px;resize:vertical}
+.addrow select{height:48px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);padding:0 10px;font-size:16px}
+.mine{list-style:none;padding:0;margin:14px 0 0}
+.mine li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--rule)}
+.mine .mt{font-family:Newsreader,Georgia,serif;font-size:17px;display:flex;align-items:center;gap:10px}
+.mine .mt svg{width:20px;height:20px;flex:none;color:var(--deep)}
+.mine .mp{font-size:12px;color:var(--soft);display:block;font-family:Figtree,sans-serif}
+.mine .btns{display:flex;gap:6px;flex:none}
+.mine button{min-height:40px;font-size:14px;padding:0 12px}
+.check{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--sage)}
+.sugs{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.sugs button{justify-content:flex-start;text-align:left;font-weight:500;padding:10px 14px;background:var(--bg);line-height:1.35;flex-direction:column;align-items:flex-start;gap:2px}
+.sugs button b{font-family:Newsreader,Georgia,serif;font-size:17px;font-weight:600}
+.sugs button span{font-size:14px;color:var(--soft)}
+.moodq{font-size:14px;font-weight:600;margin:16px 0 0}
+.steps{list-style:none;margin:10px 0 0;padding:0}
+.steps li{display:flex;gap:12px;align-items:center;padding:6px 0;font-size:16px}
+.steps li small{color:var(--soft);font-size:13px;display:block}
+.steps li.past span{color:var(--soft)}
+</style>
+<section class="tab" id="tPlan" aria-label="Plan" hidden>
+  <div class="head"><h1>My week</h1><p class="sub" id="weekRange"></p></div>
+
+  <div class="aff" id="affWeekly"><div class="alabel">Weekly intention</div><p class="atext"></p><p class="why"></p><div class="arow"><button class="abtn" data-a="next">Show another</button><button class="abtn" data-a="reflect">Reflect on this</button></div></div>
+
+  <div class="block">
+    <div class="bhead"><h2>This week's focus</h2><span class="count">Tap a line to write</span></div>
+    <ul class="areas" id="areas"></ul>
+    <div class="msg" id="planMsg" role="status"></div>
+  </div>
+
+  <div class="block">
+  <details class="panel" id="plansPanel">
+    <summary>7-day plans</summary>
+    <div class="pbody">
+      <p>A small step each day for a week, on something that matters to you. Your current step shows on Today.</p>
+      <div id="planNow"></div>
+      <div class="moodq">Start a plan</div>
+      <div class="chips" id="planChoices" style="margin-top:8px"></div>
+      <div class="msg" id="plansMsg" role="status"></div>
+    </div>
+  </details>
+
+  <details class="panel" id="areaEdit">
+    <summary>Life areas</summary>
+    <div class="pbody">
+      <p>The parts of life you plan for each week. Add, rename or remove them.</p>
+      <form class="addrow" id="areaForm">
+        <input id="areaName" maxlength="40" placeholder="e.g. Family" aria-label="Area name">
+        <select id="areaIcon" aria-label="Picture"></select>
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <ul class="mine" id="areaList"></ul>
+    </div>
+  </details>
+
+  <details class="panel" id="routineEdit">
+    <summary>My daily routine</summary>
+    <div class="pbody">
+      <p>The small things you'd like to do most days. They appear as tick boxes on Today.</p>
+      <form class="addrow" id="rForm">
+        <input id="rText" maxlength="80" placeholder="e.g. Drink a glass of water" aria-label="Routine item">
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <ul class="mine" id="rList"></ul>
+    </div>
+  </details>
+
+  <details class="panel" id="intPanel">
+    <summary>Intentions and actions</summary>
+    <div class="pbody">
+      <p>Pair an intention with one small, specific action, such as “After my morning coffee, I will…”. Small and specific is easier to keep. Tick them off on Today. There's no penalty for days you don't.</p>
+      <form id="intForm">
+        <label class="f" for="intWhy">Intention</label>
+        <input class="txt" id="intWhy" maxlength="160" placeholder="e.g. I prioritise my wellbeing">
+        <label class="f" for="intDo">Small action</label>
+        <input class="txt" id="intDo" maxlength="200" placeholder="e.g. After brushing my teeth, I will stretch for five minutes">
+        <button class="primary wide" type="submit" style="margin-top:12px">Add intention</button>
+      </form>
+      <div class="moodq">Or start from a suggestion</div>
+      <div class="sugs" id="sugs"></div>
+      <ul class="mine" id="intMine"></ul>
+      <div class="msg" id="intMsg2" role="status"></div>
+    </div>
+  </details>
+
+  <details class="panel" id="affPanel">
+    <summary>My own affirmations</summary>
+    <div class="pbody">
+      <p>Add affirmations in your own words. They join the daily, weekly or monthly cards and are saved privately with your entries.</p>
+      <form class="addrow" id="affForm">
+        <textarea id="affText" maxlength="240" placeholder="e.g. I choose calm over hurry" aria-label="Your affirmation"></textarea>
+        <select id="affPeriod" aria-label="Show it">
+          <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+        </select>
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <label class="check"><input type="checkbox" id="onlyMine"> Show only my own (when I have at least three for that card)</label>
+      <ul class="mine" id="mine"></ul>
+      <div class="msg" id="affMsg" role="status"></div>
+    </div>
+  </details>
+  </div>
+</section>
+
+<!-- ================= REFLECT ================= -->
+<style>
+.faces{display:flex;justify-content:space-between;gap:8px;margin-top:12px;max-width:440px}
+.faces button{width:60px;height:60px;min-height:60px;border-radius:18px;padding:0;background:var(--sand);border:2px solid transparent;flex:none}
+.faces button svg{width:38px;height:38px}
+.faces button[aria-pressed=true]{border-color:var(--deep);background:var(--paper)}
+.facelab{font-size:14px;color:var(--soft);margin-top:8px;min-height:20px}
+.well{width:100%;min-height:120px;border-radius:18px;border:1px solid var(--rule);background:var(--paper);padding:14px 16px;font-size:17px;resize:vertical;margin-top:10px}
+.page{background:var(--paper);border-radius:24px;padding:16px 18px 14px;margin-top:12px;box-shadow:0 1px 0 var(--rule),0 14px 32px -22px rgba(30,50,35,.4)}
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--soft);margin-bottom:6px}
+.pagehead b{color:var(--ink);font-weight:600;font-size:15px}
+#title{width:100%;border:0;background:transparent;font:600 21px/1.25 Newsreader,Georgia,serif;padding:6px 0;border-bottom:1px solid var(--rule)}
+#body{width:100%;min-height:30vh;border:0;resize:vertical;background:transparent;font:17px/32px Newsreader,Georgia,serif;padding:4px 0;background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-attachment:local}
+#title::placeholder,#body::placeholder{color:var(--soft);opacity:.85}
+.closing{background:var(--mist);border-radius:18px;padding:16px 18px;font:italic 400 20px/1.35 Newsreader,Georgia,serif;margin-top:18px;color:var(--deep)}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.actions .primary{flex:1 1 200px;border-radius:999px;min-height:52px;background:var(--deep);border-color:var(--deep);color:var(--paper)}
+.actions button:not(.primary){border-radius:999px}
+#search{width:100%;height:46px;border-radius:14px;border:1px solid var(--rule);background:var(--paper);padding:0 14px;font-size:16px;margin-bottom:8px}
+.entries{list-style:none;margin:0;padding:0}
+.entry{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;padding:14px 6px;border-bottom:1px solid var(--rule);cursor:pointer;border-radius:12px}
+.entry:hover,.entry:focus-visible{background:var(--paper)}
+.day{text-align:center;line-height:1}
+.day b{display:block;font:600 30px/1 Newsreader,Georgia,serif;color:var(--deep)}
+.day span{font-size:13px;color:var(--soft)}
+.etitle{font-weight:600;display:flex;align-items:center;gap:8px}
+.etitle .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snip{color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--soft);text-align:center;padding:30px 10px;font-family:Newsreader,Georgia,serif;font-size:18px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:4px;margin-bottom:20px}
+.switch button{border:0;border-radius:999px;min-height:44px;background:transparent;color:var(--soft)}
+.switch button[aria-pressed=true]{background:var(--mist);color:var(--deep)}
+.wkbars{list-style:none;margin:10px 0 0;padding:0}
+.wkbars li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.wkbars .bar2{height:10px;border-radius:99px;background:var(--rule);overflow:hidden}
+.wkbars .bar2 i{display:block;height:100%;background:var(--sage);border-radius:99px}
+.wkbars b{font-weight:600;color:var(--deep);font-size:14px;white-space:nowrap}
+.moodcount{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.moodcount>span{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;font-size:14px}
+.mlist{list-style:none;margin:8px 0 0;padding:0}
+.mlist li{font:400 17px/1.45 Newsreader,Georgia,serif;padding:8px 0 8px 18px;border-top:1px solid var(--rule);position:relative}
+.mlist li:first-child{border-top:0}
+.mlist li::before{content:"";position:absolute;left:0;top:16px;width:8px;height:8px;border-radius:50%;background:var(--sage)}
+.mlist.hard li::before{background:#9b8ccf}
+.mlist small{display:block;font:13px Figtree,sans-serif;color:var(--soft)}
+.saved{background:var(--mist);border-radius:18px;padding:14px 16px;margin-top:12px}
+</style>
+<section class="tab" id="tReflect" aria-label="Reflect" hidden>
+  <div class="switch" role="group" aria-label="Reflection type"><button id="swEve" aria-pressed="true">This evening</button><button id="swWeek" aria-pressed="false">My week</button></div>
+
+  <div id="eveView">
+  <div class="head"><h1 id="refH">My evening reflection</h1><p class="sub" id="refSub">A moment just for me</p></div>
+
+  <h3 id="moodq">How was your day?</h3>
+  <div class="faces" id="faces" role="group" aria-labelledby="moodq"></div>
+  <div class="facelab" id="facelab"></div>
+
+  <div class="block" style="margin-top:18px">
+    <h3><label for="well">What went well today?</label></h3>
+    <textarea class="well" id="well" placeholder="Even the smallest achievement counts…"></textarea>
+  </div>
+
+  <div class="block" style="margin-top:18px">
+    <h3>Anything else on your mind?</h3>
+    <section class="page" aria-label="Journal page">
+      <div class="pagehead"><span id="pageLabel"><b>New entry</b></span><span class="count" id="count">0 words</span></div>
+      <input id="title" placeholder="Title (optional)" maxlength="160" autocomplete="off">
+      <textarea id="body" placeholder="Write freely. There's no right or wrong."></textarea>
+    </section>
+  </div>
+
+  <div class="closing" id="closing"></div>
+
+  <div class="actions">
+    <button class="primary" id="save">Save my reflection</button>
+    <button id="cancel" hidden>Cancel</button>
+    <button id="del" hidden>Delete</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+  <div id="eveCare"></div>
+
+  <div class="block" style="margin-top:36px">
+    <div class="bhead"><h2>Past reflections</h2><span class="count" id="total"></span></div>
+    <input id="search" type="search" placeholder="Search your reflections" aria-label="Search reflections">
+    <ul class="entries" id="list"></ul>
+  </div>
+  </div>
+
+  <div id="weekView" hidden>
+    <div class="head"><h1>My week</h1><p class="sub" id="wkRange"></p></div>
+    <div class="block" style="margin-top:0">
+      <h3>What was on your mind</h3>
+      <ul class="wkbars" id="wkThemes"></ul>
+      <div class="moodcount" id="wkMoods"></div>
+    </div>
+    <div class="block">
+      <h3>Moments that made you happy</h3>
+      <ul class="mlist" id="wkHappy"></ul>
+    </div>
+    <div class="block">
+      <h3>Things that weighed on you</h3>
+      <ul class="mlist hard" id="wkHard"></ul>
+    </div>
+    <div class="block">
+      <h3><label for="wkFeel">How do you feel about your week?</label></h3>
+      <textarea class="well" id="wkFeel" placeholder="Take a moment. What stands out? What would you like to carry forward, or leave behind?"></textarea>
+    </div>
+    <div class="block">
+      <h3>What would you like next week to be about?</h3>
+      <p class="sub" style="margin-bottom:10px">Next week's affirmations will follow your choice.</p>
+      <div class="chips" id="wkNext"></div>
+    </div>
+    <div class="actions"><button class="primary" id="wkSave">Save my weekly reflection</button></div>
+    <div class="msg" id="wkMsg" role="status"></div>
+    <div id="wkCare"></div>
+  </div>
+</section>
+
+<!-- ================= GROWTH ================= -->
+<style>
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--mist);border-radius:20px;padding:14px 16px}
+.tile span{font-size:14px;color:var(--soft)}
+.tile b{display:block;font:600 clamp(24px,7vw,32px)/1.15 Figtree,sans-serif;color:var(--deep);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:12px;align-items:end}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.colbar{width:100%;max-width:22px;height:70px;border-radius:8px;background:var(--rule);display:flex;align-items:flex-end;overflow:hidden}
+.colbar i{display:block;width:100%;background:var(--sage);border-radius:8px}
+.col .dot{width:12px;height:12px}
+.col .ring{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--rule)}
+.col small{font-size:12px;color:var(--soft)}
+.col.today small{color:var(--deep);font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--sage)}
+.facts{list-style:none;margin:0;padding:0}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--rule);font-size:16px}
+.facts li:first-child{border-top:0}
+.facts b{font-weight:600;color:var(--deep);text-align:right}
+.foot{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+</style>
+<section class="tab" id="tGrowth" aria-label="Growth" hidden>
+  <div class="head"><h1>My growth</h1><p class="sub" id="growSub"></p></div>
+  <div class="tiles">
+    <div class="tile"><span>Daily activities</span><b id="gRoutine">0/0</b></div>
+    <div class="tile"><span>Energy</span><b id="gEnergy">Not set</b></div>
+    <div class="tile"><span>Mood</span><b id="gMood">Not logged</b></div>
+    <div class="tile"><span>Priorities</span><b id="gPri">0/3</b></div>
+  </div>
+
+  <div class="aff blush small block" id="affMonthly"><div class="alabel">My monthly affirmation</div><p class="atext"></p><p class="why"></p><div class="arow"><button class="abtn" data-a="next">Show another</button><button class="abtn" data-a="reflect">Reflect on this</button></div></div>
+
+  <div class="block">
+    <div class="bhead"><h2>Last two weeks</h2></div>
+    <div class="strip" id="strip"></div>
+    <div class="legend"><span><i></i>Daily routine done</span><span><span class="dot" style="background:#4f9a6a"></span>Mood that day</span></div>
+  </div>
+
+  <div class="block">
+    <div class="bhead"><h2>At a glance</h2></div>
+    <ul class="facts" id="facts"></ul>
+  </div>
+
+  <details class="panel block">
+    <summary>Backup and settings</summary>
+    <div class="pbody">
+      <div class="foot">
+        <button id="refresh">Refresh</button>
+        <button id="copyAll">Copy everything as text</button>
+        <button id="resetDev">Disconnect this device</button>
+      </div>
+      <p class="note">Everything is stored in your private GitHub repository and appears on every device you set up. Your writing is read only by this app, on your device, to choose affirmations; it is never sent anywhere else. This device locks itself after 2 minutes in the background.</p>
+    </div>
+  </details>
+</section>
+</div>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--rule);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));z-index:10}
+.tabs nav{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.tabs button{flex-direction:column;gap:2px;border:0;background:transparent;border-radius:16px;min-height:58px;font-weight:500;font-size:13px;color:var(--soft);padding:4px 0}
+.tabs button svg{width:25px;height:25px;color:var(--sage)}
+.tabs button[aria-current=page]{background:var(--mist);color:var(--deep);font-weight:600}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(20,30,24,.45);display:grid;align-items:end;justify-items:center;padding:12px}
+@media(min-width:640px){.modal{align-items:center}}
+.sheet{width:100%;max-width:520px;background:var(--paper);border-radius:26px;padding:22px 18px calc(18px + env(safe-area-inset-bottom));max-height:90svh;overflow:auto;animation:rise .3s ease-out}
+.sheet h2{font:600 26px/1.15 Newsreader,Georgia,serif;color:var(--deep)}
+.sheet .sub{margin-bottom:14px}
+.sheet .moodq{margin:14px 0 8px}
+.sheet .row2{display:flex;gap:10px;margin-top:18px}
+.sheet .row2 .primary{flex:1}
+</style>
+<div class="tabs"><nav aria-label="Sections">
+  <button data-tab="tToday" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Today</button>
+  <button data-tab="tJournal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4M14 20h6"/></svg>Journal</button>
+  <button data-tab="tPlan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1"/></svg>Plan</button>
+  <button data-tab="tReflect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h12.5A1.5 1.5 0 0 1 19 5v15.5H6.5A1.5 1.5 0 0 1 5 19z"/><path d="M5 17.5h14M12 13s-3-1.8-3-3.8a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2-3 3.8-3 3.8z"/></svg>Reflect</button>
+  <button data-tab="tGrowth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-4M9.5 20v-7M14 20v-5M18.5 20v-9M4 12l5-5 4 3 7-6M16 4h4v4"/></svg>Growth</button>
+</nav></div>
+
+<div class="modal" id="focusModal" hidden role="dialog" aria-modal="true" aria-labelledby="fmTitle">
+  <div class="sheet">
+    <h2 id="fmTitle">What would you like tomorrow to focus on?</h2>
+    <p class="sub" id="fmSub">Tomorrow's affirmation will follow your choice.</p>
+    <div id="fmSugWrap"><div class="moodq">From what you wrote today</div><div class="chips" id="fmSug"></div></div>
+    <div class="moodq">Or choose</div>
+    <div class="chips" id="fmAll"></div>
+    <label class="f" for="fmOwn">Or in your own words</label>
+    <input class="txt" id="fmOwn" maxlength="120" placeholder="e.g. Being patient with myself">
+    <div class="row2"><button class="primary" id="fmSave">Save</button><button id="fmSkip">Not now</button></div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ---------- Themes the app recognises in her writing (Option A: word spotting, all on the device) ---------- */
+const THEMES={
+ strength:{l:'Strength',w:"strength|strong|weak|cope|coping|struggl\\w*|hard time|tough|give up|giving up|keep going|resilien\\w*|courage|brave",
+  d:["I am stronger than I feel right now.","I have come through hard days before, and I will again.","Strength grows each time I keep going.","I can do hard things, one step at a time.","My courage is quiet, but it is real.","I give myself credit for everything I carry."],
+  wk:["This week I build my strength gently, day by day.","This week I remember how much I have already overcome.","This week I lean on what makes me strong."],
+  p:["Write down three hard things you have already come through.","Take a 15-minute walk and notice your breathing.","Do one small task you've been putting off, then pause and give yourself credit.","Ask one person for help with something, however small.","Spend ten minutes on something that makes you feel capable.","Get to bed 30 minutes earlier tonight.","Write a short note to yourself about what strength means to you."]},
+ calm:{l:'Calm',w:"anxious|anxiety|worr\\w*|stress\\w*|overwhelm\\w*|panic\\w*|nervous|on edge|tense|racing|scared|afraid|fear\\w*",
+  d:["I breathe in calm and breathe out tension.","This feeling will pass, as feelings do.","I only need to handle this moment.","I am safe right now.","I can slow down; nothing needs all of me at once.","I let my shoulders drop and my mind soften."],
+  wk:["This week I make space for calm every day.","This week I take things one at a time.","This week I notice worry without letting it lead."],
+  p:["Try four slow breaths: in for 4, hold for 4, out for 6.","Write down every worry, then circle only the ones you can act on today.","Take ten minutes outside without your phone.","Cut one non-essential task from today.","Make a calming drink and sit with it, doing nothing else.","Name five things you can see, four you can hear and three you can touch.","Plan one thing to look forward to this weekend."]},
+ rest:{l:'Rest',w:"tired|exhaust\\w*|drained|sleep\\w*|insomnia|knackered|worn out|fatigue\\w*|no energy|burn(?:ed|t)? out|burnout",
+  d:["Rest is not a reward; it is something I need.","I give my body the rest it is asking for.","I can do less today and still be enough.","A slower day is still a good day.","I listen to my tiredness with kindness.","Tonight I let the day go and rest."],
+  wk:["This week I protect my rest.","This week I go to bed a little earlier.","This week I say no to one thing so I can recharge."],
+  p:["Go to bed 30 minutes earlier tonight.","No screens for the last half hour before sleep.","Take a proper break at lunch, away from tasks.","Drink a glass of water each time you sit down.","Let one thing wait until tomorrow, without guilt.","Have a gentle evening: a bath, a book or music.","Notice what drained you most this week and plan one change."]},
+ confidence:{l:'Confidence',w:"confiden\\w*|doubt\\w*|not good enough|insecure|imposter|compar\\w*|believe in myself|self.?belief|self.?esteem",
+  d:["I am capable, and I am learning.","I bring something valuable that no one else can.","I do not need to be perfect to be worthy.","I trust my own judgement.","I speak up because my voice matters.","I am proud of how far I have come."],
+  wk:["This week I back myself.","This week I notice what I do well.","This week I take one brave step."],
+  p:["Write down three things you did well this week.","Ask someone you trust what they value in you.","Wear something that makes you feel good.","Say yes to one small challenge.","Replace one “I can't” with “I'm learning to”.","Take a day off comparing: mute one account that makes you feel less.","Look back at a past success and note what you did to get there."]},
+ comfort:{l:'Comfort',w:"sad|sadness|cry|crying|cried|tears|upset|hurt|hurting|heartbroken|miserable|unhappy|feeling low|feel low|feeling down|feel down|depressed|hopeless",
+  d:["It is okay to feel sad; I am gentle with myself.","I let my feelings move through me.","I am allowed to have hard days.","Brighter moments will come again.","I hold myself with the same care I give others.","I do not have to be okay all the time."],
+  wk:["This week I am kind to my heart.","This week I let myself feel, and let myself heal.","This week I reach for comfort without apology."],
+  p:["Let yourself feel it: write freely for ten minutes.","Call or message someone who makes you feel safe.","Do one comforting thing: a warm drink, a blanket, a favourite film.","Get outside in daylight, even briefly.","Write down one small thing that went okay today.","Listen to music that lifts you.","Plan a gentle treat for the end of the week."]},
+ connection:{l:'Connection',w:"lonely|loneliness|alone|isolat\\w*|left out|no one|nobody|disconnected|miss (?:him|her|them|you|my)",
+  d:["I am worthy of love and company.","I reach out, and I let others in.","There are people who are glad I am here.","I am never as alone as I feel.","Small connections still matter.","I am good company, even for myself."],
+  wk:["This week I reach out to someone I care about.","This week I make time for people who lift me.","This week I say yes to one invitation."],
+  p:["Message one friend just to say hello.","Arrange a coffee or a call for later this week.","Chat to someone new, even briefly.","Send a thank-you message to someone.","Look into a class or group you would enjoy.","Spend proper time with someone at home, phones away.","Plan a regular catch-up with someone you miss."]},
+ grief:{l:'Gentleness in loss',w:"grie\\w*|loss|passed away|died|death|funeral|bereave\\w*|lost (?:my|her|him)",
+  d:["My love continues, even in loss.","I grieve at my own pace.","It is okay to remember and to smile.","I carry the people I love with me.","I allow both sadness and gratitude.","I give myself time."],
+  wk:["This week I honour my feelings and my memories.","This week I let others support me.","This week I am patient with my heart."],
+  p:["Write about a favourite memory.","Look through photos and let yourself feel what comes.","Tell someone how you are really doing.","Do something they would have enjoyed.","Rest more than usual; grief is tiring.","Light a candle or take a quiet moment to remember.","Think about whether talking to a bereavement service might help."]},
+ patience:{l:'Patience',w:"angry|anger|frustrat\\w*|annoy\\w*|irritat\\w*|furious|fed up|resent\\w*|snapped",
+  d:["I pause before I respond.","I can feel frustrated and still choose calm.","I let go of what is not worth my peace.","My feelings are valid, and I choose what to do with them.","I breathe and give myself space.","Peace matters more to me than being right."],
+  wk:["This week I choose my peace.","This week I pause before reacting.","This week I let go of one grudge."],
+  p:["When frustration rises, count slowly to ten before replying.","Move it out: a brisk walk or some exercise.","Write the angry letter, then don't send it.","Name what is really bothering you underneath.","Have one calm, honest conversation about it.","Notice what sets you off and jot it down.","Do something kind for yourself after a hard moment."]},
+ joy:{l:'Joy and gratitude',w:"happy|happiness|grateful|thankful|blessed|joy\\w*|lovely|smil\\w*|laugh\\w*|wonderful|great day|lucky|proud|delighted|excited",
+  d:["I notice and treasure the good in my life.","Joy is available to me in small moments.","I am grateful for today.","I let happiness in fully.","Good things are happening for me.","I share my joy with the people I love."],
+  wk:["This week I collect happy moments.","This week I say thank you more often.","This week I make time for what makes me smile."],
+  p:["Write three things you are grateful for tonight.","Tell someone why you appreciate them.","Do one thing purely for fun.","Take a photo of something beautiful each day.","Savour one meal slowly.","Repeat something that made you happy this week.","Read back through your happy notes."]},
+ health:{l:'Health',w:"pain|painful|ill|sick|unwell|headache|migraine|aches?|aching|doctor|hospital|health|my body|poorly",
+  d:["I listen to my body and care for it.","My body works hard for me, and I thank it.","I rest when I need to and heal at my own pace.","Each healthy choice is a gift to myself.","I treat myself gently while I recover.","I am patient with my body."],
+  wk:["This week I put my health first.","This week I nourish my body well.","This week I move gently and rest well."],
+  p:["Drink water with every meal today.","Add one extra portion of fruit or vegetables.","Do ten minutes of gentle stretching.","Book the appointment you have been putting off.","Get some fresh air and daylight.","Go to bed at a regular time.","Each evening, note how your body feels."]},
+ work:{l:'Work and purpose',w:"work|job|jobs|career|interview\\w*|application\\w*|boss|colleague\\w*|reject\\w*|deadline\\w*|cv",
+  d:["My efforts are leading somewhere good.","Every application is a step forward.","I have skills and experience worth sharing.","A no is not a verdict on my worth.","I work steadily and with purpose.","The right opportunity is out there for me."],
+  wk:["This week I take steady steps towards my goals.","This week I celebrate progress at work.","This week I keep work in its place."],
+  p:["Write down the one work goal that matters most right now.","Spend 30 focused minutes on it, phone away.","Reach out to one useful contact.","Update one part of your CV or profile.","Ask for feedback on something you have done.","End the week by listing what you achieved.","Plan next week's top three tasks."]},
+ motivation:{l:'Motivation',w:"motivat\\w*|procrastinat\\w*|lazy|stuck|can'?t start|cannot start|distract\\w*|putting off|put off",
+  d:["I start small, and starting is enough.","Action creates motivation.","I focus on one thing at a time.","I finish what matters today.","I move forward, even slowly.","Done is better than perfect."],
+  wk:["This week I begin before I feel ready.","This week I finish one thing I have been putting off.","This week I protect my focus."],
+  p:["Pick one task and do just five minutes of it.","Clear your space before you start.","Turn off notifications for one hour.","Break a big task into three small steps.","Reward yourself after finishing something.","Do the hardest thing first thing in the morning.","Look back: what helped you get going this week?"]},
+ kindness:{l:'Self-kindness',w:"guilt|guilty|ashamed|shame|my fault|hate myself|failure|failed|mistakes?|regret\\w*|blame",
+  d:["I forgive myself; I am human.","Mistakes help me grow.","I speak to myself with kindness.","I am doing my best with what I have.","I deserve compassion, especially from me.","I let go of yesterday's mistakes."],
+  wk:["This week I am kind to myself.","This week I let go of guilt that does not serve me.","This week I treat myself like a good friend."],
+  p:["Write what you would say to a friend in your situation, then read it to yourself.","Notice one harsh thought and rewrite it kindly.","Do one thing just for you, without justifying it.","List three things you like about yourself.","Forgive yourself for one specific thing.","Take a break without earning it.","End the day naming one thing you did well."]},
+ change:{l:'Change and clarity',w:"change|changes|changing|unsure|uncertain\\w*|future|decision\\w*|decide|confus\\w*|don'?t know what|direction",
+  d:["I trust myself to find my way.","Change makes room for something new.","I do not need every answer today.","Clarity comes one step at a time.","I am open to what comes next.","I can handle whatever comes."],
+  wk:["This week I take one step towards clarity.","This week I welcome change.","This week I trust the process."],
+  p:["Write down the decision or change on your mind.","List what you can and cannot control about it.","Talk it through with someone you trust.","Write the pros and cons, then sleep on it.","Imagine yourself a year from now: what would you advise?","Take one small step, however tiny.","Notice how you feel about the step you took."]},
+ love:{l:'Love and family',w:"husband|partner|marriage|married|wedding|family|mum|mother|dad|father|son|daughter|relationship|argu\\w*",
+  d:["I give and receive love freely.","I nurture the relationships that matter.","I communicate with honesty and warmth.","Love grows with small acts of care.","I am grateful for the people I love.","I make time for those who matter most."],
+  wk:["This week I show my love in small ways.","This week I listen with my whole heart.","This week I make time for family."],
+  p:["Plan a little time together with no phones.","Tell someone you love what you appreciate about them.","Do one small kind thing without being asked.","Have a calm chat about anything that has been building up.","Share a meal and really talk.","Write a short note or message of love.","Plan something to look forward to together."]},
+ creativity:{l:'Creativity',w:"creat\\w*|design\\w*|paint\\w*|drawing|art|interiors?|craft\\w*|ideas?|inspir\\w*",
+  d:["My creativity is a gift I share.","I make space for ideas to grow.","I create for the joy of it.","My ideas are worth exploring.","Inspiration finds me when I show up.","I trust my creative eye."],
+  wk:["This week I protect creative time.","This week I explore one new idea.","This week I create without judging."],
+  p:["Block 30 minutes of creative time in your diary.","Collect three images that inspire you.","Sketch or note one new idea, however rough.","Visit somewhere beautiful for inspiration.","Finish a small creative piece.","Share something you made with someone.","Look back at this week's ideas and pick one to grow."]},
+ balance:{l:'Balance',w:"too much|so busy|too busy|no time|people.?pleas\\w*|everyone else|can'?t say no|boundar\\w*|me time|time for me|stretched",
+  d:["It is okay to say no.","My needs matter too.","I make time for myself without guilt.","I protect my energy.","Balance is something I choose each day.","I give from a full cup, not an empty one."],
+  wk:["This week I make time that is just for me.","This week I say no to one thing.","This week I share the load."],
+  p:["Notice one thing you said yes to that you wanted to refuse.","Practise one kind but firm “no”.","Book 30 minutes of me-time and keep it.","Ask for help with one chore.","Leave one thing undone on purpose.","Spend an evening with no plans.","Write down what a balanced week would look like for you."]}
+};
+const THEME_RE={};for(const[id,t]of Object.entries(THEMES))THEME_RE[id]=new RegExp("\\b(?:"+t.w+")\\b","gi");
+const CRISIS_RE=/\b(?:suicid\w*|kill myself|end (?:it all|my life)|self.?harm\w*|hurt myself|harm myself|(?:don'?t|do not) want to (?:be here|live|wake up|go on)|can'?t go on|no reason to live|better off without me|want to die)\b/i;
+function detect(text){
+  const out=[];if(!text)return out;
+  for(const id in THEME_RE){const m=String(text).match(THEME_RE[id]);if(m)out.push([id,m.length])}
+  return out.sort((a,b)=>b[1]-a[1]);
+}
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MOODS=[['Great','#4f9a6a'],['Good','#88b4c9'],['Okay','#d1ae55'],['Low','#9b8ccf'],['Rough','#c9705a']];
+const FACE_ORDER=['Rough','Low','Okay','Good','Great'];
+const VAULT='jr-vault-v1',DRAFT='jr-draft-v1',NDRAFT='jr-ndraft-v1',LOCK_AFTER=120000;
+const AFF={
+ daily:["I give my full attention to what is in front of me today.","I have enough time for what truly matters.","I meet today with patience and curiosity.","My worth is not measured by how much I get done.","I can pause, breathe and begin again at any moment.","I choose kindness, starting with myself.","I let go of what I cannot control.","Small steps today still move me forward.","I am allowed to rest without earning it.","I notice the good things, however small.","I speak to myself as I would to a good friend.","Today is a gift, and I will use it well.","I trust myself to handle whatever comes.","I bring calm into every room I enter.","I am grateful for the people who share my life.","I do not need every answer today.","My energy is precious and I spend it wisely.","I am exactly where I need to be right now.","Today I listen more than I speak.","I welcome change as a chance to grow.","I will end today proud of how I showed up.","I make room for joy.","I protect my peace without guilt.","I am stronger than the hard moments.","I choose presence over hurry.","I release yesterday and step lightly into today.","I keep the promises I make to myself.","Every breath is a fresh start.","Challenges are my teachers, not my enemies.","Time is precious, so I spend it on what matters.","I don't have to do everything today. Small steps are still progress."],
+ weekly:["This week I protect time for the people I love.","This week I move my body every day, even a little.","This week I say no to what drains me, without apology.","This week I finish what I start.","This week I name three things I'm grateful for each day.","This week I slow down and do one thing at a time.","This week I reach out to someone I've been meaning to contact.","This week I treat setbacks as information, not failure.","This week I make space for quiet each morning.","This week I celebrate the small wins.","This week I listen to what my body needs.","This week I leave work at work.","This week I learn something new.","This week I let others help me.","This week I spend time outdoors.","This week I choose progress over perfection.","I choose consistency over perfection."],
+ monthly:["This month I grow steadily, one honest day at a time.","This month I build habits that serve the person I am becoming.","This month I let go of something I have outgrown.","This month I invest in my health and rest.","This month I nurture my closest relationships.","This month I create more than I consume.","This month I live in balance between effort and ease.","This month I face one thing I've been avoiding.","This month I give my time and attention generously.","This month I keep my mind open and my heart light.","This month I make choices my future self will thank me for.","This month I find joy in ordinary days.","I am capable of creating a fresh start, one small step at a time."]
+};
+const CLOSING=["I am proud of myself for showing up today.","I did my best today, and my best is enough.","I let today go and rest well tonight.","Tomorrow is a fresh page.","I am grateful for today, just as it was.","I was kind to myself today.","I am growing, even on quiet days."];
+const ENERGY=[['Low','A gentle day. Essentials only, nourishing food and rest. A low-energy day is just as valid as any other.'],['Normal','A little structure, a little movement and time for yourself.'],['High','A full day. Make the most of it with exercise and focused work, but leave room to breathe.']];
+const SUGGEST=[['I prioritise my wellbeing.','After brushing my teeth, I will stretch for five minutes.'],['I deserve restful sleep.','I will put my phone away 30 minutes before bed.'],['I value the people I love.','I will message one friend or family member today.'],['I create a peaceful home.','I will tidy one small space rather than a whole room.'],['I keep my mind clear.','I will take a ten-minute walk without my phone.'],['I spend my time on what matters.','I will do my most important task before opening emails.']];
+const PRI_HINTS=['1. Career or personal goal','2. Home or creative goal','3. Something for myself'];
+const KINDS={happy:['Made me happy','#4f9a6a','What made you smile today? Big or small, it all counts.'],sad:['Made me sad or worried','#9b8ccf','What is weighing on you? Writing it down can make it lighter.'],thought:['A thought','#d1ae55','Anything on your mind…'],want:['Something I want','#c9705a','e.g. I want to find more strength']};
+const ICONS={
+ briefcase:['Work','<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17M11 12.5v1.5h2v-1.5"/>'],
+ palette:['Creative','<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.4-1.9-.4-1 .2-2.1 1.3-2.1h2.1a3.7 3.7 0 0 0 3.7-3.7C20.5 7.6 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11.5" r="1.1"/><circle cx="10.5" cy="7.8" r="1.1"/><circle cx="14.8" cy="8.2" r="1.1"/>'],
+ home:['Home','<path d="M4 11l8-6.5 8 6.5M6 9.5V20h12V9.5M10 20v-5h4v5"/>'],
+ heart:['Wellbeing','<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'],
+ calendar:['Personal','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 18.2s-2.8-1.6-2.8-3.4a1.4 1.4 0 0 1 2.8-.6 1.4 1.4 0 0 1 2.8.6c0 1.8-2.8 3.4-2.8 3.4z"/>'],
+ people:['Family','<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3.5 19.5c.5-3.3 2.8-5 5.5-5s5 1.7 5.5 5M14.5 14.8c2.6-.5 5.2.9 6 4.7"/>'],
+ coin:['Money','<circle cx="12" cy="12" r="8"/><path d="M14.5 9a2.6 2.6 0 0 0-2.5-1.3c-1.5 0-2.6.8-2.6 2s1 1.6 2.6 2 2.6.9 2.6 2.1-1.1 2-2.6 2A2.7 2.7 0 0 1 9.3 15M12 6.3v11.4"/>'],
+ book:['Learning','<path d="M4 5.5c2.5-1 5.5-1 8 .8 2.5-1.8 5.5-1.8 8-.8V19c-2.5-1-5.5-1-8 .8-2.5-1.8-5.5-1.8-8-.8z"/><path d="M12 6.3v13.5"/>'],
+ leaf:['Nature','<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>'],
+ star:['Other','<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>']
+};
+const DEFAULT_PLAN={
+ routine:[{id:'r1',text:'Wake up on time'},{id:'r2',text:'Yoga or stretching'},{id:'r3',text:'Meditation'},{id:'r4',text:'Movement or exercise'},{id:'r5',text:'Wind down before bed'}],
+ areas:[{id:'a1',name:'Career',icon:'briefcase',hint:'Applications and follow-ups'},{id:'a2',name:'Arogya Interiors',icon:'palette',hint:'Protected creative time'},{id:'a3',name:'Home',icon:'home',hint:'One decluttering project'},{id:'a4',name:'Wellbeing',icon:'heart',hint:'Rebuild my morning routine'},{id:'a5',name:'Personal',icon:'calendar',hint:'Time together and wedding plans'}],
+ focus:{},active:null
+};
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const SPARK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>';
+const enc=new TextEncoder(),dec=new TextDecoder();
+let key=null,gh=null,entries=[],editing=null,mood='',saving=false,delArm=null,fails=0,waitUntil=0,hiddenAt=0;
+let mine=[],onlyMine=false,affOffset={daily:0,weekly:0,monthly:0},affBusy=false;
+let intents=[],plan=JSON.parse(JSON.stringify(DEFAULT_PLAN)),days={},notes=[],weeks={},curTab='tToday',shownDay='';
+let nKind='thought',nEditing=null,nFilter='all',nLimit=30,calMonth=null,calSel='',fmTarget='',fmPick='',wkNextPick='',noteBusy=false;
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmtDate=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmtTime=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+const dayN=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const monday=(d=new Date())=>addDays(d,-((d.getDay()+6)%7));
+const weekKey=(d=new Date())=>dayKey(monday(d));
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const svgIcon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[k]||ICONS.star)[1]+'</svg>';
+const tl=id=>THEMES[id]?THEMES[id].l:'';
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+
+/* ---------- Scrambling (encryption) with the PIN ---------- */
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0));
+async function deriveKey(pin,salt){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj))));return{iv:b64(iv),ct:b64(ct)}}
+async function unseal(k,box){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},k,unb64(box.ct));return JSON.parse(dec.decode(pt))}
+
+/* ---------- GitHub storage ---------- */
+async function api(path,opt={}){
+  const h={Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if(opt.body)h['Content-Type']='application/json';
+  const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:h});
+  if(r.status===404)return null;
+  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+const repoBase=()=>'/repos/'+encodeURIComponent(gh.owner)+'/'+encodeURIComponent(gh.repo);
+const contents=p=>repoBase()+'/contents/'+p;
+async function readJSON(p,fallback){
+  const f=await api(contents(p));
+  if(!f)return{data:fallback,sha:null};
+  let data=fallback;try{data=JSON.parse(dec.decode(unb64(f.content)))}catch(e){}
+  return{data,sha:f.sha};
+}
+const queues={};
+function writeJSON(p,fallback,change,message){
+  const run=async()=>{
+    for(let i=0;i<3;i++){
+      const{data,sha}=await readJSON(p,fallback);
+      const body={message,content:b64(enc.encode(JSON.stringify(change(data),null,1)))};
+      if(sha)body.sha=sha;
+      try{await api(contents(p),{method:'PUT',body:JSON.stringify(body)});return}
+      catch(e){if(i<2&&(e.status===409||e.status===422)){await new Promise(r=>setTimeout(r,600));continue}throw e}
+    }
+  };
+  const next=(queues[p]||Promise.resolve()).catch(()=>{}).then(run);
+  queues[p]=next;return next;
+}
+const yearFile=y=>'entries/'+y+'.json';
+const dayFile=y=>'days/'+y+'.json';
+const noteFile=y=>'notes/'+y+'.json';
+async function loadYearFolder(folder,file){
+  const dir=await api(contents(folder));
+  if(!Array.isArray(dir))return[];
+  const years=dir.filter(f=>/^\d{4}\.json$/.test(f.name)).map(f=>f.name.slice(0,4));
+  const parts=await Promise.all(years.map(y=>readJSON(file(y),[])));
+  return parts.flatMap(p=>Array.isArray(p.data)?p.data:[]).filter(e=>e&&e.id&&typeof e.ts==='number').sort((a,b)=>b.ts-a.ts);
+}
+const loadEntries=()=>loadYearFolder('entries',yearFile);
+async function loadNotes(){notes=(await loadYearFolder('notes',noteFile)).filter(n=>KINDS[n.kind]&&typeof n.text==='string')}
+async function loadWeeks(){const{data}=await readJSON('weeks.json',{});weeks=data&&typeof data==='object'&&!Array.isArray(data)?data:{}}
+async function loadAffs(){
+  const{data}=await readJSON('affirmations.json',{});
+  mine=Array.isArray(data&&data.mine)?data.mine.filter(a=>a&&a.id&&typeof a.text==='string'&&AFF[a.period]):[];
+  onlyMine=!!(data&&data.onlyMine);
+}
+async function loadIntents(){
+  const{data}=await readJSON('intentions.json',{});
+  intents=Array.isArray(data&&data.list)?data.list.filter(x=>x&&x.id&&typeof x.why==='string').map(x=>({id:String(x.id),why:x.why,act:String(x.act||''),done:Array.isArray(x.done)?x.done.filter(d=>typeof d==='string'):[]})):[];
+}
+function cleanPlan(d){
+  const p=JSON.parse(JSON.stringify(DEFAULT_PLAN));
+  if(d&&typeof d==='object'){
+    if(Array.isArray(d.routine))p.routine=d.routine.filter(r=>r&&r.id&&typeof r.text==='string').map(r=>({id:String(r.id),text:r.text}));
+    if(Array.isArray(d.areas))p.areas=d.areas.filter(a=>a&&a.id&&typeof a.name==='string').map(a=>({id:String(a.id),name:a.name,icon:ICONS[a.icon]?a.icon:'star',hint:String(a.hint||'')}));
+    if(d.focus&&typeof d.focus==='object')p.focus=d.focus;
+    if(d.active&&THEMES[d.active.t]&&/^\d{4}-\d\d-\d\d$/.test(d.active.start))p.active={t:d.active.t,start:d.active.start,done:Array.isArray(d.active.done)?d.active.done.filter(n=>Number.isInteger(n)&&n>=0&&n<7):[]};
+  }
+  return p;
+}
+async function loadPlan(){const{data}=await readJSON('plan.json',null);plan=cleanPlan(data)}
+async function loadDays(){
+  const y=new Date().getFullYear();
+  const[a,b]=await Promise.all([readJSON(dayFile(y),{}),readJSON(dayFile(y-1),{})]);
+  days={...(b.data&&typeof b.data==='object'?b.data:{}),...(a.data&&typeof a.data==='object'?a.data:{})};
+}
+function ghError(e){
+  if(e&&e.status===401)return'GitHub didn’t accept the access token. It may have expired: disconnect this device and set it up with a new token.';
+  if(e&&e.status===403)return'The token isn’t allowed to change this repository. Check it has “Contents: Read and write”.';
+  return'Couldn’t reach GitHub. Check your internet connection and try again.';
+}
+
+/* ---------- Gentle support when writing suggests real distress ---------- */
+function care(box,text){
+  const b=$(box);b.textContent='';
+  if(!CRISIS_RE.test(text||''))return;
+  const d=el('div','care');
+  d.append(el('b',null,'It sounds like things are really hard right now.'));
+  d.append(document.createTextNode('You don’t have to carry this alone. Samaritans are there day and night, free, on '));
+  const a=el('a',null,'116 123');a.href='tel:116123';d.append(a);
+  d.append(document.createTextNode('. You could also talk to someone you trust, or your GP. If you are in danger right now, please call 999.'));
+  b.append(d);
+}
+
+/* ---------- Screens and tabs ---------- */
+function show(v){['vSetup','vLock','vApp'].forEach(id=>$('#'+id).hidden=id!==v)}
+function goTab(t,openId){
+  curTab=t;
+  ['tToday','tJournal','tPlan','tReflect','tGrowth'].forEach(id=>$('#'+id).hidden=id!==t);
+  document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(t==='tGrowth')renderGrowth();
+  if(t==='tJournal')renderJournal();
+  if(t==='tReflect'&&!$('#weekView').hidden)renderWeek();
+  if(openId){const d=$('#'+openId);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),50);return}}
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goTab(b.dataset.go,b.dataset.to));
+
+function lock(){
+  if(key&&!editing&&hasDraft())saveDraft();
+  if(key&&!nEditing&&$('#noteText').value)saveNoteDraft();
+  key=null;gh=null;entries=[];mine=[];intents=[];days={};notes=[];weeks={};plan=JSON.parse(JSON.stringify(DEFAULT_PLAN));resetForm();resetNote();
+  ['intList','intMine','list','mine','routine','pris','areas','areaList','rList','strip','facts','dvList','nList','calGrid','noteInsight','wkThemes','wkMoods','wkHappy','wkHard','planNow','planToday','eveCare','wkCare'].forEach(id=>$('#'+id).textContent='');
+  $('#wkFeel').value='';$('#focusModal').hidden=true;
+  $('#search').value='';$('#nSearch').value='';$('#lPin').value='';$('#lMsg').textContent='';show('vLock');
+}
+$('#setupForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const user=$('#sUser').value.trim(),repo=$('#sRepo').value.trim(),token=$('#sToken').value.trim(),pin=$('#sPin').value,pin2=$('#sPin2').value;
+  const m=$('#sMsg');
+  if(!/^\d{4,8}$/.test(pin)){m.textContent='The PIN must be 4 to 8 digits.';return}
+  if(pin!==pin2){m.textContent='The two PINs don’t match.';return}
+  $('#sGo').disabled=true;m.textContent='Checking with GitHub…';
+  gh={owner:user,repo,token};
+  try{
+    const r=await api(repoBase());
+    if(!r){m.textContent='Can’t find '+user+'/'+repo+' with this token. Check the username, repository name and the token’s repository access.';gh=null}
+    else if(!r.private){m.textContent='That repository is public, so anyone could read your journal. Make it private on GitHub first.';gh=null}
+    else{
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      key=await deriveKey(pin,salt);
+      store.set(VAULT,{salt:b64(salt),box:await seal(gh)});
+      $('#setupForm').reset();m.textContent='';
+      await enterApp();
+    }
+  }catch(e){m.textContent=ghError(e);gh=null}
+  $('#sGo').disabled=false;
+};
+$('#lockForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const m=$('#lMsg'),pin=$('#lPin').value;
+  if(Date.now()<waitUntil){m.textContent='Too many tries. Please wait '+Math.ceil((waitUntil-Date.now())/1000)+' seconds.';return}
+  const v=store.get(VAULT);if(!v){show('vSetup');return}
+  $('#lGo').disabled=true;m.textContent='';
+  try{
+    const k=await deriveKey(pin,unb64(v.salt));
+    gh=await unseal(k,v.box);key=k;fails=0;
+    await enterApp();
+  }catch(e){
+    fails++;$('#lPin').value='';
+    if(fails>=5){waitUntil=Date.now()+30000;fails=0;m.textContent='Wrong PIN. Please wait 30 seconds before trying again.'}
+    else m.textContent='Wrong PIN. Please try again.';
+  }
+  $('#lGo').disabled=false;
+};
+let resetArm=null;
+function armReset(btn,label){
+  if(!resetArm){btn.textContent='Tap again to disconnect (your entries stay safe on GitHub)';resetArm=setTimeout(()=>{resetArm=null;btn.textContent=label},4000);return false}
+  clearTimeout(resetArm);resetArm=null;btn.textContent=label;return true;
+}
+$('#lReset').onclick=()=>{if(armReset($('#lReset'),'Forgotten your PIN?')){store.set(VAULT,null);store.set(DRAFT,null);store.set(NDRAFT,null);show('vSetup')}};
+$('#resetDev').onclick=()=>{if(armReset($('#resetDev'),'Disconnect this device')){store.set(VAULT,null);store.set(DRAFT,null);store.set(NDRAFT,null);key=null;gh=null;entries=[];mine=[];notes=[];resetForm();resetNote();show('vSetup')}};
+$('#lockBtn').onclick=lock;
+
+/* A new day: refresh the dates and affirmations even if the app was left open */
+function newDayCheck(){if(key&&shownDay&&shownDay!==dayKey()){affOffset={daily:0,weekly:0,monthly:0};setDates();renderAll()}}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();if(key&&!editing)saveDraft();if(key&&!nEditing)saveNoteDraft()}
+  else if(key&&hiddenAt&&Date.now()-hiddenAt>LOCK_AFTER)lock();
+  else newDayCheck();
+});
+window.addEventListener('focus',newDayCheck);
+setInterval(newDayCheck,60000);
+
+function setDates(){
+  const now=new Date(),h=now.getHours();shownDay=dayKey(now);
+  $('#greet').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  $('#todayDate').textContent=fmtDate(now);
+  $('#brandTxt').textContent='My journey · '+now.getFullYear();
+  const mon=monday(),sun=addDays(mon,6);
+  $('#weekRange').textContent=mon.toLocaleDateString('en-GB',{day:'numeric',month:'long'})+' to '+sun.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  $('#growSub').textContent=now.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  $('#closing').textContent=CLOSING[dayN(now)%CLOSING.length];
+}
+async function enterApp(){
+  show('vApp');setDates();
+  affOffset={daily:0,weekly:0,monthly:0};calMonth=null;calSel=dayKey();
+  const d=store.get(DRAFT);
+  if(d){try{const x=await unseal(key,d);$('#title').value=x.title||'';$('#body').value=x.body||'';$('#well').value=x.well||'';mood=x.mood||''}catch(e){}}
+  const nd=store.get(NDRAFT);
+  if(nd){try{const x=await unseal(key,nd);$('#noteText').value=x.text||'';if(KINDS[x.kind])nKind=x.kind}catch(e){}}
+  const h=new Date().getHours();
+  goTab(h>=18?'tReflect':'tToday');
+  renderAll();
+  await refresh();
+  if(h>=18)maybeAskTomorrow();
+}
+async function refresh(){
+  $('#status').textContent='Loading…';
+  try{
+    const[e]=await Promise.all([loadEntries(),loadAffs(),loadIntents(),loadPlan(),loadDays(),loadNotes(),loadWeeks()]);
+    entries=e;$('#status').textContent='Up to date';$('#onlyMine').checked=onlyMine;
+  }catch(err){$('#status').textContent='Offline';setMsg(ghError(err))}
+  renderAll();
+}
+function renderAll(){renderFaces();updateCount();render();renderAffs();renderMine();renderIntents();renderDay();renderPlan();renderPlans();renderKinds();
+  if(curTab==='tGrowth')renderGrowth();if(curTab==='tJournal')renderJournal();if(curTab==='tReflect'&&!$('#weekView').hidden)renderWeek()}
+
+/* ---------- What has she been writing about? ---------- */
+function textsBetween(from,to){
+  const out=[];
+  notes.forEach(n=>{if(n.ts>=from&&n.ts<to)out.push({text:n.text,kind:n.kind,ts:n.ts})});
+  entries.forEach(e=>{if(e.ts>=from&&e.ts<to)out.push({text:[e.title,e.well,e.body].filter(Boolean).join(' '),kind:'entry',ts:e.ts,mood:e.mood})});
+  return out;
+}
+function themeCounts(items){
+  const cnt={};items.forEach(it=>detect(it.text).forEach(([id,n])=>cnt[id]=(cnt[id]||0)+n));
+  return Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+}
+function recentTheme(){
+  const now=new Date(),from=addDays(now,-1).getTime();
+  const c=themeCounts(textsBetween(from,Date.now()+1));
+  return c.length?c[0][0]:'';
+}
+
+/* ---------- Today: energy, routine, priorities, focus, plan step ---------- */
+const today=()=>days[dayKey()]||{};
+function changeDayKey(k,apply,okMsg){
+  const y=parseKey(k).getFullYear();
+  days[k]=apply(JSON.parse(JSON.stringify(days[k]||{})));
+  renderDay();renderAffs();if(curTab==='tGrowth')renderGrowth();
+  $('#dayMsg').textContent='';
+  return writeJSON(dayFile(y),{},data=>{const all=data&&typeof data==='object'?data:{};all[k]=apply(all[k]||{});return all},'Update '+k)
+    .then(()=>{if(okMsg)$('#dayMsg').textContent=okMsg})
+    .catch(e=>{$('#dayMsg').textContent=ghError(e)});
+}
+const changeDay=(apply,okMsg)=>changeDayKey(dayKey(),apply,okMsg);
+function focusText(f){if(!f)return'';if(f.x)return'“'+f.x+'”';return tl(f.t)}
+function renderDay(){
+  const t=today();
+  const fx=focusText(t.f);const ft=$('#focusTxt');ft.textContent='';
+  if(fx){ft.append(document.createTextNode('Today’s focus: '),el('b',null,fx));$('#focusBtn').textContent='Change'}
+  else{ft.textContent='No focus chosen for today';$('#focusBtn').textContent='Choose'}
+  const eb=$('#energy');eb.textContent='';
+  ENERGY.forEach(([name])=>{
+    const b=el('button',null,name);b.type='button';
+    b.setAttribute('aria-pressed',t.e===name);
+    b.onclick=()=>{const v=t.e===name?'':name;changeDay(d=>{d.e=v;return d})};
+    eb.append(b);
+  });
+  const e=ENERGY.find(x=>x[0]===t.e);$('#ehint').textContent=e?e[1]:'Choose one to shape your day.';
+  const ul=$('#routine');ul.textContent='';
+  const r=t.r||{};let done=0;
+  plan.routine.forEach(it=>{
+    const on=!!r[it.id];if(on)done++;
+    const li=el('li',on?'done':'');
+    const b=el('button','tick');b.innerHTML=TICK;
+    b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',it.text);
+    b.onclick=()=>changeDay(d=>{d.r=d.r||{};if(on)delete d.r[it.id];else d.r[it.id]=true;return d});
+    const s=el('span','ctext',it.text);s.onclick=()=>b.click();
+    li.append(b,s);ul.append(li);
+  });
+  if(!plan.routine.length)ul.append(el('li','iempty','No routine yet. Add a few small things you’d like to do most days.'));
+  $('#rCount').textContent=done+'/'+plan.routine.length;
+  $('#rProg').style.width=(plan.routine.length?done/plan.routine.length*100:0)+'%';
+  const box=$('#pris');box.textContent='';
+  const p=Array.isArray(t.p)?t.p:[];let pd=0;
+  [0,1,2].forEach(i=>{
+    const it=p[i]||{t:'',d:false};if(it.d&&it.t)pd++;
+    const row=el('div','pri'+(it.d?' done':''));
+    const b=el('button','tick');b.innerHTML=TICK;
+    b.setAttribute('aria-pressed',!!it.d);b.setAttribute('aria-label','Done: priority '+(i+1));
+    const inp=el('input');inp.value=it.t||'';inp.placeholder=PRI_HINTS[i];inp.maxLength=120;inp.setAttribute('aria-label','Priority '+(i+1));
+    b.onclick=()=>{const txt=inp.value.trim();if(!txt){inp.focus();return}changeDay(d=>{d.p=Array.isArray(d.p)?d.p:[];d.p[i]={t:txt,d:!it.d};return d})};
+    inp.onchange=()=>{const txt=inp.value.trim();changeDay(d=>{d.p=Array.isArray(d.p)?d.p:[];d.p[i]={t:txt,d:txt?!!(d.p[i]&&d.p[i].d):false};return d},'Saved.')};
+    row.append(b,inp);box.append(row);
+  });
+  $('#pCount').textContent=pd+'/3';
+  renderPlanToday();
+}
+$('#focusBtn').onclick=()=>openFocus(dayKey());
+
+/* ---------- 7-day plans ---------- */
+function planDay(){if(!plan.active)return-1;return dayN(new Date())-dayN(parseKey(plan.active.start))}
+function setPlan(apply,okMsg){return savePlanMerge(apply,$('#plansMsg'),okMsg).then(()=>{renderPlans()})}
+function startPlan(t,msgEl){
+  const rec={t,start:dayKey(),done:[]};
+  return savePlanMerge(p=>{p.active=rec;return p},msgEl||$('#plansMsg'),'Your '+tl(t).toLowerCase()+' plan has started. Today’s step is on the Today page.').then(renderPlans);
+}
+function tickStep(i){
+  const on=plan.active&&plan.active.done.includes(i);
+  return savePlanMerge(p=>{if(p.active){const s=new Set(p.active.done);on?s.delete(i):s.add(i);p.active.done=[...s].sort()}return p},$('#plansMsg'),'').then(renderPlans);
+}
+function renderPlanToday(){
+  const box=$('#planToday');box.textContent='';
+  if(!plan.active){box.hidden=true;return}
+  box.hidden=false;
+  const th=THEMES[plan.active.t],n=planDay();
+  const c=el('div','plancard');
+  const top=el('div','ptop');
+  if(n>6){
+    top.append(el('span',null,'My 7-day plan · '+th.l),el('span',null,'Complete'));
+    c.append(top,el('p','sub','Well done for finishing this week. You completed '+plan.active.done.length+' of 7 steps.'));
+    const r=el('div','arow');const a=el('button','abtn','Choose another plan');a.onclick=()=>goTab('tPlan','plansPanel');
+    const f=el('button','abtn','Finish');f.onclick=()=>savePlanMerge(p=>{p.active=null;return p},$('#dayMsg'),'Plan finished.').then(renderPlans);
+    r.append(a,f);r.style.marginTop='12px';c.append(r);box.append(c);return;
+  }
+  const i=Math.max(0,n);
+  top.append(el('span',null,'My 7-day plan · '+th.l),el('span',null,'Day '+(i+1)+' of 7'));
+  const st=el('div','pstep');const b=el('button','tick');b.innerHTML=TICK;b.setAttribute('aria-pressed',plan.active.done.includes(i));b.setAttribute('aria-label','Done: today’s step');b.onclick=()=>tickStep(i);
+  st.append(b,el('span',null,th.p[i]));
+  const dots=el('div','dots7');for(let j=0;j<7;j++){const d=el('i',(plan.active.done.includes(j)?'on':'')+(j===i?' now':''));dots.append(d)}
+  c.append(top,st,dots);box.append(c);
+}
+function renderPlans(){
+  renderPlanToday();
+  const now=$('#planNow');now.textContent='';
+  if(plan.active){
+    const th=THEMES[plan.active.t],n=planDay();
+    now.append(el('h3',null,'Current plan: '+th.l));
+    const ul=el('ul','steps');
+    th.p.forEach((s,i)=>{
+      const li=el('li',i<n&&!plan.active.done.includes(i)?'past':'');
+      const b=el('button','tick');b.innerHTML=TICK;b.setAttribute('aria-pressed',plan.active.done.includes(i));b.setAttribute('aria-label','Done: day '+(i+1));b.onclick=()=>tickStep(i);
+      const t=el('span');t.append(el('small',null,'Day '+(i+1)+(i===n?' · today':'')),document.createTextNode(s));
+      li.append(b,t);ul.append(li);
+    });
+    const stop=el('button',null,'Stop this plan');stop.style.marginTop='10px';
+    stop.onclick=()=>setPlan(p=>{p.active=null;return p},'Plan stopped. You can start another whenever you like.');
+    now.append(ul,stop);
+  }
+  const ch=$('#planChoices');ch.textContent='';
+  Object.entries(THEMES).forEach(([id,t])=>{
+    const b=el('button','chip',t.l);b.onclick=()=>{
+      if(plan.active&&!confirmSwap(b))return;
+      startPlan(id);
+    };ch.append(b);
+  });
+}
+let swapArm=null;
+function confirmSwap(b){if(swapArm===b)return true;swapArm=b;const old=b.textContent;b.textContent='Tap again to replace your current plan';setTimeout(()=>{if(swapArm===b){swapArm=null;b.textContent=old}},3500);return false}
+
+/* ---------- Plan: areas, routine editing ---------- */
+function savePlanMerge(apply,msgEl,okMsg){
+  plan=cleanPlan(apply(JSON.parse(JSON.stringify(plan))));renderPlan();renderDay();
+  return writeJSON('plan.json',null,data=>{const p=cleanPlan(apply(cleanPlan(data)));return{routine:p.routine,areas:p.areas,focus:p.focus,active:p.active}},'Update plan')
+    .then(()=>{if(msgEl)msgEl.textContent=okMsg||''})
+    .catch(e=>{if(msgEl)msgEl.textContent=ghError(e)});
+}
+function renderPlan(){
+  const wk=weekKey(),f=(plan.focus&&plan.focus[wk])||{};
+  const ul=$('#areas');ul.textContent='';
+  plan.areas.forEach(a=>{
+    const li=el('li');
+    const ic=el('div','aicon');ic.innerHTML=svgIcon(a.icon);
+    const t=el('div');
+    const n=el('div','aname',a.name);
+    const inp=el('input','afocus');inp.value=f[a.id]||'';inp.placeholder=a.hint||'What matters here this week?';inp.maxLength=140;inp.setAttribute('aria-label',a.name+' focus this week');
+    inp.onchange=()=>{const v=inp.value.trim();savePlanMerge(p=>{p.focus=p.focus||{};p.focus[wk]=p.focus[wk]||{};if(v)p.focus[wk][a.id]=v;else delete p.focus[wk][a.id];const ks=Object.keys(p.focus).sort();while(ks.length>60)delete p.focus[ks.shift()];return p},$('#planMsg'),'Saved.')};
+    t.append(n,inp);li.append(ic,t);ul.append(li);
+  });
+  if(!plan.areas.length)ul.append(el('li','iempty','No life areas yet. Add some below.'));
+  const al=$('#areaList');al.textContent='';
+  plan.areas.forEach((a,i)=>{
+    const li=el('li');
+    const t=el('div','mt');t.innerHTML=svgIcon(a.icon);
+    const nm=el('span',null,a.name);t.append(nm);
+    const bs=el('div','btns');
+    const up=el('button',null,'Up');up.disabled=i===0;up.setAttribute('aria-label','Move '+a.name+' up');
+    up.onclick=()=>savePlanMerge(p=>{const j=p.areas.findIndex(x=>x.id===a.id);if(j>0)[p.areas[j-1],p.areas[j]]=[p.areas[j],p.areas[j-1]];return p});
+    const rn=el('button',null,'Rename');
+    rn.onclick=()=>{const inp=el('input','txt');inp.value=a.name;inp.maxLength=40;nm.replaceWith(inp);inp.focus();rn.textContent='Save';rn.onclick=()=>{const v=inp.value.trim();if(v)savePlanMerge(p=>{p.areas.forEach(x=>{if(x.id===a.id)x.name=v});return p})}};
+    const rm=el('button',null,'Remove');
+    rm.onclick=()=>savePlanMerge(p=>{p.areas=p.areas.filter(x=>x.id!==a.id);return p});
+    bs.append(up,rn,rm);li.append(t,bs);al.append(li);
+  });
+  const rl=$('#rList');rl.textContent='';
+  plan.routine.forEach((r,i)=>{
+    const li=el('li');
+    const t=el('div','mt',r.text);
+    const bs=el('div','btns');
+    const up=el('button',null,'Up');up.disabled=i===0;up.setAttribute('aria-label','Move '+r.text+' up');
+    up.onclick=()=>savePlanMerge(p=>{const j=p.routine.findIndex(x=>x.id===r.id);if(j>0)[p.routine[j-1],p.routine[j]]=[p.routine[j],p.routine[j-1]];return p});
+    const rm=el('button',null,'Remove');
+    rm.onclick=()=>savePlanMerge(p=>{p.routine=p.routine.filter(x=>x.id!==r.id);return p});
+    bs.append(up,rm);li.append(t,bs);rl.append(li);
+  });
+}
+const sel=$('#areaIcon');Object.entries(ICONS).forEach(([k,[label]])=>{const o=el('option',null,label);o.value=k;sel.append(o)});
+$('#areaForm').onsubmit=ev=>{ev.preventDefault();const n=$('#areaName').value.trim();if(!n)return;const a={id:uid('a'),name:n,icon:sel.value,hint:''};$('#areaName').value='';savePlanMerge(p=>{p.areas.push(a);return p})};
+$('#rForm').onsubmit=ev=>{ev.preventDefault();const t=$('#rText').value.trim();if(!t)return;const r={id:uid('r'),text:t};$('#rText').value='';savePlanMerge(p=>{p.routine.push(r);return p})};
+
+/* ---------- Intentions and actions ---------- */
+function weekCount(it){
+  const mon=monday(),keys=new Set();for(let i=0;i<7;i++)keys.add(dayKey(addDays(mon,i)));
+  return it.done.filter(k=>keys.has(k)).length;
+}
+function renderIntents(){
+  const td=dayKey(),ul=$('#intList');ul.textContent='';
+  if(!intents.length){ul.append(el('li','iempty','No intentions yet. Add one under Plan → Intentions and actions, or pick a suggestion there.'));$('#intCount').textContent=''}
+  let doneToday=0;
+  intents.forEach(it=>{
+    const on=it.done.includes(td);if(on)doneToday++;
+    const li=el('li');
+    const b=el('button','tick');b.innerHTML=TICK;
+    b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Done today: ':'Mark done today: ')+it.act);
+    b.onclick=()=>toggleIntent(it.id);
+    const t=el('div');const n=weekCount(it);
+    t.append(el('div','iwhy',it.why),el('div','ido',it.act),el('div','iweek',n?('Done '+n+(n===1?' day':' days')+' this week'):'Not ticked yet this week, and that’s fine'));
+    li.append(b,t);ul.append(li);
+  });
+  if(intents.length)$('#intCount').textContent=doneToday+'/'+intents.length;
+  const m=$('#intMine');m.textContent='';
+  intents.forEach(it=>{
+    const li=el('li');
+    const t=el('div','mt');const tw=el('div',null,it.why);tw.append(el('span','mp',it.act));t.append(tw);
+    const b=el('button',null,'Remove');
+    b.onclick=()=>saveIntents(list=>list.filter(x=>x.id!==it.id),'Removed.');
+    li.append(t,b);m.append(li);
+  });
+  const sg=$('#sugs');sg.textContent='';
+  SUGGEST.filter(([w])=>!intents.some(x=>x.why===w)).forEach(([w,a])=>{
+    const b=el('button');b.type='button';b.append(el('b',null,w),el('span',null,a));b.onclick=()=>addIntent(w,a);sg.append(b);
+  });
+}
+function normInt(data){return Array.isArray(data&&data.list)?data.list.filter(x=>x&&x.id):[]}
+async function saveIntents(apply,okMsg){
+  if(!gh)return false;
+  intents=apply(intents);renderIntents();if(curTab==='tGrowth')renderGrowth();
+  $('#intMsg2').textContent='Saving…';
+  try{
+    await writeJSON('intentions.json',{},data=>({list:apply(normInt(data))}),'Update intentions');
+    $('#intMsg2').textContent=okMsg||'';$('#intMsg').textContent='';return true;
+  }catch(e){$('#intMsg2').textContent=ghError(e);$('#intMsg').textContent=ghError(e);return false}
+}
+function addIntent(why,act){
+  why=why.trim();act=act.trim();
+  if(!why||!act){$('#intMsg2').textContent='Please fill in both the intention and the small action.';return Promise.resolve(false)}
+  const it={id:uid('i'),why,act,done:[]};
+  return saveIntents(list=>[...list.filter(x=>x.id!==it.id),it],'Added. It now appears on Today.');
+}
+function toggleIntent(id){
+  const td=dayKey(),cur=intents.find(x=>x.id===id),want=cur&&!cur.done.includes(td);
+  $('#intMsg').textContent='';
+  return saveIntents(list=>list.map(x=>{if(x.id!==id)return x;const dn=(x.done||[]).filter(d=>d!==td);return{...x,done:want?[...dn,td].slice(-400):dn}}),'');
+}
+$('#intForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  if(await addIntent($('#intWhy').value,$('#intDo').value)){$('#intWhy').value='';$('#intDo').value=''}
+};
+
+/* ---------- Affirmations: chosen from her focus, her writing, or her weekly reflection ---------- */
+function periodN(p){const d=new Date(),n=dayN(d);return p==='daily'?n:p==='weekly'?Math.floor((n+3)/7):d.getFullYear()*12+d.getMonth()}
+function basePool(p){
+  const own=mine.filter(a=>a.period===p).map(a=>a.text);
+  if(onlyMine&&own.length>=3)return own;
+  return[...AFF[p],...own];
+}
+function lastWeekChoice(){const w=weeks[dayKey(addDays(monday(),-7))]||weeks[weekKey()];return w&&w.next&&THEMES[w.next]?w.next:''}
+function source(p){
+  if(p==='daily'){
+    const f=today().f;
+    if(f&&f.t&&THEMES[f.t])return{pool:THEMES[f.t].d,why:'Your focus for today: '+tl(f.t)};
+    if(f&&f.x){const d=detect(f.x)[0];if(d)return{pool:THEMES[d[0]].d,why:'Your focus for today: “'+f.x+'”'};return{pool:basePool(p),why:'Your focus for today: “'+f.x+'”'}}
+    const r=recentTheme();
+    if(r)return{pool:THEMES[r].d,why:r==='joy'?'Inspired by the happy moments you wrote about':'Inspired by what you wrote recently about '+tl(r).toLowerCase()};
+    const w=lastWeekChoice();
+    if(w)return{pool:THEMES[w].d,why:'From your weekly reflection: '+tl(w)};
+    return{pool:basePool(p),why:''};
+  }
+  if(p==='weekly'){const w=lastWeekChoice();if(w)return{pool:THEMES[w].wk,why:'You chose '+tl(w).toLowerCase()+' in your weekly reflection'};}
+  return{pool:basePool(p),why:''};
+}
+function renderAffs(){
+  [['daily','#affDaily'],['weekly','#affWeekly'],['monthly','#affMonthly']].forEach(([p,sel])=>{
+    const c=$(sel),{pool,why}=source(p),len=pool.length;
+    const text=pool[(((periodN(p)*37+affOffset[p])%len)+len)%len];
+    c.querySelector('.atext').textContent=text;
+    const w=c.querySelector('.why');w.textContent='';if(why){w.innerHTML=SPARK;w.append(el('span',null,why))}
+    c.querySelector('[data-a=next]').onclick=()=>{affOffset[p]++;renderAffs()};
+    c.querySelector('[data-a=reflect]').onclick=()=>{
+      if(editing)resetForm();
+      $('#title').value=text;queueDraft();showEve();goTab('tReflect');
+      setTimeout(()=>{$('#title').scrollIntoView({behavior:'smooth',block:'center'});$('#body').focus({preventScroll:true})},200);
+    };
+  });
+}
+function renderMine(){
+  const ul=$('#mine');ul.textContent='';
+  const names={daily:'Daily',weekly:'Weekly',monthly:'Monthly'};
+  mine.forEach(a=>{
+    const li=el('li');
+    const t=el('div','mt');const tw=el('div',null,a.text);tw.append(el('span','mp',names[a.period]));t.append(tw);
+    const b=el('button',null,'Remove');
+    b.onclick=()=>saveAffs(mine.filter(x=>x.id!==a.id),onlyMine,'Removed.');
+    li.append(t,b);ul.append(li);
+  });
+}
+async function saveAffs(nextMine,nextOnly,okMsg){
+  if(affBusy||!gh)return false;
+  affBusy=true;$('#affMsg').textContent='Saving…';
+  try{
+    await writeJSON('affirmations.json',{},()=>({mine:nextMine,onlyMine:nextOnly}),'Update affirmations');
+    mine=nextMine;onlyMine=nextOnly;affOffset={daily:0,weekly:0,monthly:0};
+    renderMine();renderAffs();$('#affMsg').textContent=okMsg;affBusy=false;return true;
+  }catch(e){$('#affMsg').textContent=ghError(e);$('#onlyMine').checked=onlyMine;affBusy=false;return false}
+}
+$('#affForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const text=$('#affText').value.trim().replace(/\s+/g,' ');
+  if(!text){$('#affMsg').textContent='Type an affirmation first.';return}
+  const a={id:uid('a'),text,period:$('#affPeriod').value};
+  if(await saveAffs([...mine,a],onlyMine,'Added.'))$('#affText').value='';
+};
+$('#onlyMine').onchange=ev=>saveAffs(mine,ev.target.checked,ev.target.checked?'Showing your own where you have at least three.':'Showing all affirmations.');
+
+/* ---------- Focus question ("What would you like tomorrow to focus on?") ---------- */
+function openFocus(k){
+  fmTarget=k;const isToday=k===dayKey();
+  const f=(days[k]||{}).f;fmPick=f&&f.t?f.t:'';$('#fmOwn').value=f&&f.x?f.x:'';
+  $('#fmTitle').textContent=isToday?'What would you like today to focus on?':'What would you like tomorrow to focus on?';
+  $('#fmSub').textContent=(isToday?'Today’s':'Tomorrow’s')+' affirmation will follow your choice.';
+  const from=new Date();from.setHours(0,0,0,0);
+  const sug=themeCounts(textsBetween(from.getTime()-(isToday?864e5:0),Date.now()+1)).slice(0,3).map(x=>x[0]);
+  $('#fmSugWrap').hidden=!sug.length;
+  const draw=()=>{
+    [['#fmSug',sug],['#fmAll',Object.keys(THEMES).filter(id=>!sug.includes(id))]].forEach(([s,ids])=>{
+      const box=$(s);box.textContent='';
+      ids.forEach(id=>{const b=el('button','chip'+(s==='#fmSug'?' sug':''),tl(id));b.setAttribute('aria-pressed',fmPick===id);b.onclick=()=>{fmPick=fmPick===id?'':id;$('#fmOwn').value='';draw()};box.append(b)});
+    });
+  };
+  draw();$('#fmOwn').oninput=()=>{if($('#fmOwn').value){fmPick='';draw()}};
+  $('#focusModal').hidden=false;setTimeout(()=>$('#fmSave').focus(),50);
+}
+function closeFocus(){$('#focusModal').hidden=true;store.set('jr-asked',dayKey())}
+$('#fmSkip').onclick=closeFocus;
+$('#focusModal').onclick=e=>{if(e.target.id==='focusModal')closeFocus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#focusModal').hidden)closeFocus()});
+$('#fmSave').onclick=()=>{
+  const own=$('#fmOwn').value.trim();const val=own?{x:own}:fmPick?{t:fmPick}:null;
+  const k=fmTarget;closeFocus();
+  changeDayKey(k,d=>{if(val)d.f=val;else delete d.f;return d},val?(k===dayKey()?'Today’s focus saved.':'Tomorrow’s focus saved.'):'');
+};
+function maybeAskTomorrow(){
+  const tk=dayKey(addDays(new Date(),1));
+  if(store.get('jr-asked')===dayKey()||(days[tk]&&days[tk].f))return;
+  openFocus(tk);
+}
+
+/* ---------- Journal: free notes, look back ---------- */
+function renderKinds(){
+  const box=$('#kinds');box.textContent='';
+  Object.entries(KINDS).forEach(([k,[label,color]])=>{
+    const b=el('button','kind');b.setAttribute('aria-pressed',nKind===k);
+    const d=el('span','kd');d.style.background=color;b.append(d,document.createTextNode(label));
+    b.onclick=()=>{nKind=k;renderKinds();saveNoteDraftSoon()};box.append(b);
+  });
+  $('#noteText').placeholder=KINDS[nKind][2];
+}
+function resetNote(){nEditing=null;$('#noteText').value='';$('#noteSave').textContent='Save to my journal';$('#noteCancel').hidden=true}
+async function saveNoteDraft(){if(!key)return;const t=$('#noteText').value;store.set(NDRAFT,t?await seal({text:t,kind:nKind}):null)}
+let ndt;function saveNoteDraftSoon(){if(nEditing)return;clearTimeout(ndt);ndt=setTimeout(saveNoteDraft,600)}
+$('#noteText').addEventListener('input',saveNoteDraftSoon);
+$('#noteCancel').onclick=()=>{resetNote();$('#noteMsg').textContent=''};
+$('#noteSave').onclick=async()=>{
+  if(noteBusy||!gh)return;
+  const text=$('#noteText').value.trim();if(!text){$('#noteMsg').textContent='Write something first.';return}
+  noteBusy=true;$('#noteSave').disabled=true;$('#noteMsg').textContent='Saving…';
+  const old=nEditing&&notes.find(n=>n.id===nEditing);
+  const rec={id:old?old.id:uid('n'),kind:nKind,text,ts:old?old.ts:Date.now(),updated:Date.now()};
+  try{
+    await writeJSON(noteFile(new Date(rec.ts).getFullYear()),[],list=>[...(Array.isArray(list)?list:[]).filter(x=>x.id!==rec.id),rec].sort((a,b)=>b.ts-a.ts),old?'Edit note':'New note');
+    notes=[rec,...notes.filter(n=>n.id!==rec.id)].sort((a,b)=>b.ts-a.ts);
+    store.set(NDRAFT,null);resetNote();$('#noteMsg').textContent=old?'Changes saved.':'Saved to your journal.';
+    showInsight(rec);renderAffs();renderJournal();
+  }catch(e){$('#noteMsg').textContent=ghError(e)+' Your writing is still here.'}
+  noteBusy=false;$('#noteSave').disabled=false;
+};
+function showInsight(rec){
+  const box=$('#noteInsight');box.textContent='';
+  care('#noteInsight',rec.text);
+  const top=detect(rec.text).filter(([id])=>!(rec.kind==='sad'&&id==='joy'))[0];
+  const d=el('div','insight');
+  const tk=dayKey(addDays(new Date(),1));
+  if(rec.kind==='want'){
+    if(top){
+      d.append(el('div',null,'It sounds like you’d like more '+tl(top[0]).toLowerCase()+'. Would a 7-day plan help? One small step each day.'));
+      const r=el('div','arow');const s=el('button','abtn','Start a '+tl(top[0]).toLowerCase()+' plan');s.onclick=()=>{startPlan(top[0],$('#noteMsg'));d.remove()};
+      const o=el('button','abtn','Choose a different plan');o.onclick=()=>goTab('tPlan','plansPanel');r.append(s,o);d.append(r);
+    }else{
+      d.append(el('div',null,'Would a 7-day plan help with this? Pick the one that fits best.'));
+      const r=el('div','arow');const o=el('button','abtn','See 7-day plans');o.onclick=()=>goTab('tPlan','plansPanel');r.append(o);d.append(r);
+    }
+  }else if(top){
+    const t=top[0];
+    d.append(el('div',null,rec.kind==='happy'?'Lovely. Moments like this are worth holding on to.':(t==='joy'?'That sounds lovely.':'This sounds like it’s about '+tl(t).toLowerCase()+'. Your next affirmations will keep that in mind.')));
+    if(t!=='joy'||rec.kind==='happy'){
+      const r=el('div','arow');const s=el('button','abtn','Make '+tl(t).toLowerCase()+' tomorrow’s focus');
+      s.onclick=()=>{changeDayKey(tk,dd=>{dd.f={t};return dd},'Tomorrow’s focus saved.');s.disabled=true;s.textContent='Tomorrow’s focus: '+tl(t)};r.append(s);d.append(r);
+    }
+  }else if(rec.kind==='happy'){d.append(el('div',null,'Lovely. Saved to your happy moments.'))}
+  else return;
+  box.append(d);
+}
+function noteItem(n,withDate){
+  const li=el('li');
+  const tag=el('span','tag');const i=el('i');i.style.background=KINDS[n.kind][1];tag.append(i,document.createTextNode(KINDS[n.kind][0]));
+  const meta=el('div','nmeta');meta.append(el('span',null,(withDate?new Date(n.ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · ':'')+fmtTime(n.ts)));
+  const bs=el('div','btns');const e=el('button',null,'Edit');e.onclick=()=>{nEditing=n.id;nKind=n.kind;$('#noteText').value=n.text;$('#noteSave').textContent='Save changes';$('#noteCancel').hidden=false;renderKinds();$('#noteInsight').textContent='';window.scrollTo({top:0,behavior:'smooth'})};
+  const del=el('button',null,'Delete');let arm=null;
+  del.onclick=async()=>{if(!arm){del.textContent='Tap again';arm=setTimeout(()=>{arm=null;del.textContent='Delete'},3000);return}
+    clearTimeout(arm);try{await writeJSON(noteFile(new Date(n.ts).getFullYear()),[],list=>(Array.isArray(list)?list:[]).filter(x=>x.id!==n.id),'Delete note');notes=notes.filter(x=>x.id!==n.id);renderJournal();renderAffs()}catch(err){$('#noteMsg').textContent=ghError(err)}};
+  bs.append(e,del);meta.append(bs);
+  li.append(tag,el('div','ntext',n.text),meta);return li;
+}
+function renderJournal(){
+  renderKinds();
+  if(!calMonth){const n=new Date();calMonth=new Date(n.getFullYear(),n.getMonth(),1)}
+  $('#calTitle').textContent=calMonth.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  const g=$('#calGrid');g.textContent='';
+  ['M','T','W','T','F','S','S'].forEach(d=>g.append(el('div','dw',d)));
+  const first=(calMonth.getDay()+6)%7,len=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,0).getDate(),tk=dayKey();
+  for(let i=0;i<first;i++)g.append(el('div'));
+  const byDay={};notes.forEach(n=>{const k=dayKey(new Date(n.ts));(byDay[k]=byDay[k]||{n:[],e:[]}).n.push(n)});
+  entries.forEach(e=>{const k=dayKey(new Date(e.ts));(byDay[k]=byDay[k]||{n:[],e:[]}).e.push(e)});
+  for(let d=1;d<=len;d++){
+    const dt=new Date(calMonth.getFullYear(),calMonth.getMonth(),d),k=dayKey(dt),info=byDay[k];
+    const b=el('button','cd'+(info?' has':'')+(k===tk?' today':''));b.setAttribute('aria-pressed',k===calSel);
+    b.setAttribute('aria-label',dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(info?', has writing':''));
+    b.append(el('span',null,String(d)));
+    const dots=el('span','cdots');
+    if(info){const m=info.e.find(e=>e.mood);if(m){const i=el('i');i.style.background=MOODS.find(x=>x[0]===m.mood)[1];dots.append(i)}
+      [...new Set(info.n.map(n=>n.kind))].slice(0,2).forEach(k2=>{const i=el('i');i.style.background=KINDS[k2][1];dots.append(i)})}
+    b.append(dots);b.onclick=()=>{calSel=k;renderJournal()};g.append(b);
+  }
+  const sk=calSel||tk,sd=parseKey(sk);
+  $('#dvTitle').textContent=sd.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const dv=$('#dvList');dv.textContent='';
+  const info=byDay[sk],dd=days[sk]||{};
+  if(dd.f){const li=el('li');li.append(el('span','tag','Focus'),el('div','ntext',focusText(dd.f)));dv.append(li)}
+  if(info)info.e.forEach(e=>{
+    const li=el('li');const tag=el('span','tag');const mc=MOODS.find(x=>x[0]===e.mood);
+    if(mc){const i=el('i');i.style.background=mc[1];tag.append(i)}tag.append(document.createTextNode('Evening reflection'+(e.mood?' · '+e.mood:'')));
+    li.append(tag);
+    if(e.well)li.append(el('div','ntext','What went well: '+e.well));
+    if(e.title||e.body)li.append(el('div','ntext',[e.title,e.body].filter(Boolean).join('\n')));
+    const meta=el('div','nmeta');meta.append(el('span',null,fmtTime(e.ts)));const o=el('button',null,'Open');o.onclick=()=>{showEve();goTab('tReflect');startEdit(e)};const bs=el('div','btns');bs.append(o);meta.append(bs);li.append(meta);
+    dv.append(li);
+  });
+  if(info)info.n.forEach(n=>dv.append(noteItem(n,false)));
+  if(dd.r||dd.e){const n=plan.routine.filter(x=>(dd.r||{})[x.id]).length;const li=el('li');li.append(el('span','tag','Your day'),el('div','ntext','Routine '+n+'/'+plan.routine.length+(dd.e?' · '+dd.e+' energy':'')));dv.append(li)}
+  if(!dv.children.length)dv.append(el('li','iempty','Nothing written on this day.'));
+  const fl=$('#nFilters');fl.textContent='';
+  [['all','All'],['happy','Happy'],['sad','Sad or worried'],['thought','Thoughts'],['want','Wants']].forEach(([k,l])=>{const b=el('button',null,l);b.setAttribute('aria-pressed',nFilter===k);b.onclick=()=>{nFilter=k;nLimit=30;renderJournal()};fl.append(b)});
+  const q=$('#nSearch').value.trim().toLowerCase();
+  const shown=notes.filter(n=>(nFilter==='all'||n.kind===nFilter)&&(!q||n.text.toLowerCase().includes(q)));
+  $('#nTotal').textContent=notes.length?notes.length+(notes.length===1?' note':' notes'):'';
+  const nl=$('#nList');nl.textContent='';
+  shown.slice(0,nLimit).forEach(n=>nl.append(noteItem(n,true)));
+  if(!shown.length)nl.append(el('li','iempty',notes.length?'No notes match.':'Your notes will appear here.'));
+  $('#nMore').hidden=shown.length<=nLimit;
+}
+$('#nMore').onclick=()=>{nLimit+=30;renderJournal()};
+$('#nSearch').oninput=()=>{nLimit=30;renderJournal()};
+$('#calPrev').onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);renderJournal()};
+$('#calNext').onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderJournal()};
+
+/* ---------- Reflect: evening ---------- */
+function showEve(){$('#eveView').hidden=false;$('#weekView').hidden=true;$('#swEve').setAttribute('aria-pressed','true');$('#swWeek').setAttribute('aria-pressed','false')}
+$('#swEve').onclick=showEve;
+$('#swWeek').onclick=()=>{$('#eveView').hidden=true;$('#weekView').hidden=false;$('#swEve').setAttribute('aria-pressed','false');$('#swWeek').setAttribute('aria-pressed','true');renderWeek()};
+function faceSvg(i,c){
+  const curve=[-4,-2,0,2.5,4.5][i];
+  return '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="'+c+'" fill-opacity=".28" stroke="'+c+'" stroke-width="1.6"/><circle cx="11.5" cy="13" r="1.6" fill="currentColor"/><circle cx="20.5" cy="13" r="1.6" fill="currentColor"/><path d="M10.5 '+(21-curve/2)+' Q16 '+(21+curve)+' 21.5 '+(21-curve/2)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+}
+function renderFaces(){
+  const box=$('#faces');box.textContent='';
+  FACE_ORDER.forEach((name,i)=>{
+    const c=MOODS.find(m=>m[0]===name)[1];
+    const b=el('button');b.type='button';b.innerHTML=faceSvg(i,c);
+    b.setAttribute('aria-pressed',mood===name);b.setAttribute('aria-label',name);b.title=name;
+    b.onclick=()=>{mood=mood===name?'':name;renderFaces();queueDraft()};
+    box.append(b);
+  });
+  $('#facelab').textContent=mood?('Feeling: '+mood):'';
+}
+function daysThisMonth(){
+  const now=new Date();
+  return new Set(entries.filter(e=>{const d=new Date(e.ts);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()}).map(e=>dayN(new Date(e.ts)))).size;
+}
+function render(){
+  const q=$('#search').value.trim().toLowerCase();
+  const list=$('#list');list.textContent='';
+  const shown=entries.filter(e=>!q||((e.title||'')+' '+(e.body||'')+' '+(e.well||'')+' '+(e.mood||'')+' '+(e.energy||'')).toLowerCase().includes(q));
+  $('#total').textContent=entries.length?entries.length+(entries.length===1?' entry':' entries'):'';
+  if(!shown.length){list.append(el('li','empty',entries.length?'No entries match that search.':'Your reflections will appear here once you save your first one.'));return}
+  shown.forEach(e=>{
+    const d=new Date(e.ts);
+    const li=el('li','entry');li.tabIndex=0;
+    const day=el('div','day');day.append(el('b',null,String(d.getDate())),el('span',null,d.toLocaleDateString('en-GB',{month:'short'})));
+    const main=el('div');
+    const t=el('div','etitle');
+    const mc=MOODS.find(x=>x[0]===e.mood);
+    if(mc){const dot=el('span','dot');dot.style.background=mc[1];t.append(dot)}
+    t.append(el('span','t',e.title||(e.well?'What went well':'Untitled')));
+    main.append(t,el('div','snip',[e.well,e.body].filter(Boolean).join(' · ')),el('div','meta',d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+fmtTime(e.ts)+(e.mood?' · '+e.mood:'')+(e.energy?' · '+e.energy+' energy':'')));
+    li.append(day,main);
+    li.onclick=()=>startEdit(e);li.onkeydown=ev=>{if(ev.key==='Enter')startEdit(e)};
+    list.append(li);
+  });
+}
+function setMsg(t){$('#msg').textContent=t||''}
+function updateCount(){$('#count').textContent=words($('#body').value)+' words'}
+const hasDraft=()=>!!($('#title').value||$('#body').value||$('#well').value);
+async function saveDraft(){if(!key)return;store.set(DRAFT,hasDraft()||mood?await seal({title:$('#title').value,body:$('#body').value,well:$('#well').value,mood}):null)}
+let dt;function queueDraft(){if(editing)return;clearTimeout(dt);dt=setTimeout(saveDraft,600)}
+function resetForm(){
+  editing=null;mood='';$('#title').value='';$('#body').value='';$('#well').value='';
+  $('#pageLabel').innerHTML='<b>New entry</b>';$('#refH').textContent='My evening reflection';$('#refSub').textContent='A moment just for me';
+  $('#cancel').hidden=true;$('#del').hidden=true;$('#save').textContent='Save my reflection';
+  disarm();renderFaces();updateCount();
+}
+function startEdit(e){
+  editing=e.id;mood=e.mood||'';
+  $('#title').value=e.title||'';$('#body').value=e.body||'';$('#well').value=e.well||'';
+  const lab=$('#pageLabel');lab.textContent='';lab.append(el('b',null,'Editing'));
+  $('#refH').textContent='Editing a reflection';$('#refSub').textContent=fmtDate(e.ts)+' at '+fmtTime(e.ts);
+  $('#cancel').hidden=false;$('#del').hidden=false;$('#save').textContent='Save changes';
+  disarm();renderFaces();updateCount();setMsg('');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function save(){
+  if(saving||!gh)return;
+  const body=$('#body').value.trim(),title=$('#title').value.trim(),well=$('#well').value.trim();
+  if(!body&&!title&&!well&&!mood){setMsg('Choose how your day was, or write something first.');return}
+  saving=true;$('#save').disabled=true;setMsg('Saving to GitHub…');
+  const now=Date.now();
+  const old=editing&&entries.find(x=>x.id===editing);
+  const id=editing||('e'+now+Math.random().toString(36).slice(2,7));
+  const rec={id,title,body,well,mood,energy:old?(old.energy||''):(today().e||''),ts:old?old.ts:now,updated:now};
+  try{
+    await writeJSON(yearFile(new Date(rec.ts).getFullYear()),[],list=>[...(Array.isArray(list)?list:[]).filter(x=>x.id!==id),rec].sort((a,b)=>b.ts-a.ts),old?'Edit entry':'New entry');
+    entries=[rec,...entries.filter(x=>x.id!==id)].sort((a,b)=>b.ts-a.ts);
+    store.set(DRAFT,null);resetForm();render();renderAffs();setMsg(old?'Changes saved.':'Reflection saved. Well done for taking a moment for yourself.');
+    care('#eveCare',[title,well,body].join(' '));
+    if(!old){store.set('jr-asked',null);setTimeout(maybeAskTomorrow,600)}
+  }catch(e){setMsg(ghError(e)+' Your writing is still here.')}
+  saving=false;$('#save').disabled=false;
+}
+function disarm(){clearTimeout(delArm);delArm=null;$('#del').textContent='Delete'}
+async function del(){
+  if(!editing)return;
+  if(!delArm){$('#del').textContent='Tap again to delete';delArm=setTimeout(disarm,3000);return}
+  const e=entries.find(x=>x.id===editing);disarm();if(!e)return;
+  setMsg('Deleting…');
+  try{
+    await writeJSON(yearFile(new Date(e.ts).getFullYear()),[],list=>(Array.isArray(list)?list:[]).filter(x=>x.id!==e.id),'Delete entry');
+    entries=entries.filter(x=>x.id!==e.id);resetForm();render();setMsg('Entry deleted.');
+  }catch(err){setMsg(ghError(err))}
+}
+
+/* ---------- Reflect: my week ---------- */
+function targetWeek(){
+  const now=new Date(),dow=(now.getDay()+6)%7,prev=dayKey(addDays(monday(),-7));
+  if(dow<=1&&!weeks[prev])return prev;
+  return weekKey();
+}
+function renderWeek(){
+  const wk=targetWeek(),start=parseKey(wk),end=addDays(start,7),isPrev=wk!==weekKey();
+  const last=addDays(start,6);
+  $('#wkRange').textContent=(isPrev?'Last week, ':'')+start.toLocaleDateString('en-GB',{day:'numeric',month:'long'})+' to '+last.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+  const items=textsBetween(start.getTime(),end.getTime());
+  const counts=themeCounts(items).slice(0,6);
+  const tb=$('#wkThemes');tb.textContent='';
+  const max=counts.length?counts[0][1]:1;
+  counts.forEach(([id,n])=>{const li=el('li');const bar=el('div','bar2');const i=el('i');i.style.width=Math.round(n/max*100)+'%';bar.append(i);li.append(el('span',null,tl(id)),bar,el('b',null,n+(n===1?' mention':' mentions')));tb.append(li)});
+  if(!counts.length)tb.append(el('li','iempty','Write a few journal notes or reflections this week, and the main feelings will show here.'));
+  const mc={};entries.forEach(e=>{if(e.ts>=start.getTime()&&e.ts<end.getTime()&&e.mood)mc[e.mood]=(mc[e.mood]||0)+1});
+  const mb=$('#wkMoods');mb.textContent='';
+  MOODS.forEach(([m,c])=>{if(mc[m]){const s=el('span');const d=el('span','dot');d.style.background=c;s.append(d,document.createTextNode(m+' × '+mc[m]));mb.append(s)}});
+  const fill=(sel,list,empty)=>{const ul=$(sel);ul.textContent='';list.slice(0,8).forEach(x=>{const li=el('li',null,x.text);li.append(el('small',null,new Date(x.ts).toLocaleDateString('en-GB',{weekday:'long'})));ul.append(li)});if(!list.length)ul.append(el('li','iempty',empty))};
+  const happy=[...notes.filter(n=>n.kind==='happy'&&n.ts>=start.getTime()&&n.ts<end.getTime()).map(n=>({text:n.text,ts:n.ts})),...entries.filter(e=>e.well&&e.ts>=start.getTime()&&e.ts<end.getTime()).map(e=>({text:e.well,ts:e.ts}))].sort((a,b)=>a.ts-b.ts);
+  const hard=notes.filter(n=>n.kind==='sad'&&n.ts>=start.getTime()&&n.ts<end.getTime()).map(n=>({text:n.text,ts:n.ts})).sort((a,b)=>a.ts-b.ts);
+  fill('#wkHappy',happy,'Nothing noted yet. Even small things count.');
+  fill('#wkHard',hard,'Nothing noted this week.');
+  const saved=weeks[wk];
+  if(document.activeElement!==$('#wkFeel'))$('#wkFeel').value=saved&&saved.feel?saved.feel:'';
+  const support=counts.map(c=>c[0]).filter(id=>id!=='joy');
+  if(!wkNextPick&&saved&&saved.next)wkNextPick=saved.next;
+  const nb=$('#wkNext');nb.textContent='';
+  const order=[...support.slice(0,3),...Object.keys(THEMES).filter(id=>!support.slice(0,3).includes(id))];
+  order.forEach((id,i)=>{const b=el('button','chip'+(i<Math.min(3,support.length)?' sug':''),tl(id));b.setAttribute('aria-pressed',wkNextPick===id);b.onclick=()=>{wkNextPick=wkNextPick===id?'':id;renderWeek()};nb.append(b)});
+  $('#wkSave').textContent=saved?'Update my weekly reflection':'Save my weekly reflection';
+}
+$('#wkSave').onclick=async()=>{
+  if(!gh)return;
+  const wk=targetWeek(),feel=$('#wkFeel').value.trim();
+  if(!feel&&!wkNextPick){$('#wkMsg').textContent='Write a few words, or choose what next week should be about.';return}
+  const rec={feel,next:wkNextPick,ts:Date.now()};
+  $('#wkSave').disabled=true;$('#wkMsg').textContent='Saving…';
+  try{
+    await writeJSON('weeks.json',{},data=>{const all=data&&typeof data==='object'&&!Array.isArray(data)?data:{};all[wk]=rec;return all},'Weekly reflection '+wk);
+    weeks[wk]=rec;renderAffs();renderWeek();
+    $('#wkMsg').textContent=wkNextPick?'Saved. Next week’s affirmations will focus on '+tl(wkNextPick).toLowerCase()+'.':'Saved.';
+    care('#wkCare',feel);
+  }catch(e){$('#wkMsg').textContent=ghError(e)}
+  $('#wkSave').disabled=false;
+};
+
+async function copyAll(){
+  const all=[...entries.map(e=>({ts:e.ts,t:fmtDate(e.ts)+' '+fmtTime(e.ts)+' · Evening reflection'+(e.mood?' — feeling '+e.mood:'')+(e.energy?', '+e.energy.toLowerCase()+' energy':'')+'\n'+(e.title?e.title+'\n':'')+(e.well?'What went well: '+e.well+'\n':'')+(e.body||'')})),
+    ...notes.map(n=>({ts:n.ts,t:fmtDate(n.ts)+' '+fmtTime(n.ts)+' · '+KINDS[n.kind][0]+'\n'+n.text})),
+    ...Object.entries(weeks).map(([k,w])=>({ts:parseKey(k).getTime()+6*864e5,t:'Week of '+parseKey(k).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' · Weekly reflection'+(w.next?' — next week: '+tl(w.next):'')+'\n'+(w.feel||'')}))].sort((a,b)=>b.ts-a.ts);
+  const btn=$('#copyAll');
+  if(!all.length){btn.textContent='Nothing to copy yet';setTimeout(()=>btn.textContent='Copy everything as text',2500);return}
+  try{await navigator.clipboard.writeText(all.map(x=>x.t).join('\n\n———\n\n'));btn.textContent='Copied'}catch(e){btn.textContent='Copy was blocked'}
+  setTimeout(()=>btn.textContent='Copy everything as text',3000);
+}
+
+/* ---------- Growth ---------- */
+function moodOn(k){const e=entries.find(x=>dayKey(new Date(x.ts))===k&&x.mood);return e?e.mood:''}
+function routineShare(k){const r=(days[k]&&days[k].r)||{};const n=plan.routine.length;return n?plan.routine.filter(x=>r[x.id]).length/n:0}
+function renderGrowth(){
+  const k=dayKey(),t=today();
+  const rd=plan.routine.filter(x=>(t.r||{})[x.id]).length;
+  $('#gRoutine').textContent=rd+'/'+plan.routine.length;
+  $('#gEnergy').textContent=t.e||'Not set';
+  $('#gMood').textContent=moodOn(k)||'Not logged';
+  $('#gPri').textContent=(Array.isArray(t.p)?t.p.filter(x=>x&&x.t&&x.d).length:0)+'/3';
+  const strip=$('#strip');strip.textContent='';
+  const now=new Date();
+  for(let i=13;i>=0;i--){
+    const d=addDays(now,-i),dk=dayKey(d);
+    const col=el('div','col'+(i===0?' today':''));
+    const bar=el('div','colbar');const fill=el('i');fill.style.height=Math.round(routineShare(dk)*100)+'%';bar.append(fill);
+    const m=moodOn(dk),mc=MOODS.find(x=>x[0]===m);
+    const dot=el('span');if(mc){dot.className='dot';dot.style.background=mc[1];dot.title=m}else dot.className='ring';
+    col.title=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})+': routine '+Math.round(routineShare(dk)*100)+'%'+(m?', '+m:'');
+    col.append(bar,dot,el('small',null,d.toLocaleDateString('en-GB',{weekday:'narrow'})));strip.append(col);
+  }
+  const mon=monday(),wk=[];for(let i=0;i<7;i++){const d=addDays(mon,i);if(d<=now)wk.push(dayKey(d))}
+  const avg=wk.length?Math.round(wk.reduce((s,dk)=>s+routineShare(dk),0)/wk.length*100):0;
+  const intTicks=intents.reduce((s,it)=>s+weekCount(it),0);
+  const priDone=wk.reduce((s,dk)=>s+((days[dk]&&Array.isArray(days[dk].p))?days[dk].p.filter(x=>x&&x.t&&x.d).length:0),0);
+  const mStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const moods=entries.filter(e=>e.ts>=mStart&&e.mood);
+  const cnt={};moods.forEach(e=>cnt[e.mood]=(cnt[e.mood]||0)+1);
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  const writtenDays=new Set([...entries,...notes].map(x=>dayKey(new Date(x.ts))));
+  let streak=0;for(let i=0;i<400;i++){if(writtenDays.has(dayKey(addDays(now,-i))))streak++;else if(i>0)break}
+  const mThemes=themeCounts(textsBetween(mStart,Date.now()+1)).slice(0,3).map(x=>tl(x[0])).join(', ');
+  const happyN=notes.filter(n=>n.kind==='happy'&&n.ts>=mStart).length;
+  const facts=[
+    ['Routine done this week',avg+'%'],
+    ['Priorities completed this week',String(priDone)],
+    ['Intentions ticked this week',String(intTicks)],
+    ['7-day plan',plan.active?tl(plan.active.t)+', '+plan.active.done.length+'/7 steps':'None at the moment'],
+    ['On your mind this month',mThemes||'Not enough yet'],
+    ['Happy moments noted this month',String(happyN)],
+    ['Days written in this month',String(new Set([...writtenDays].filter(k2=>parseKey(k2).getTime()>=mStart)).size)],
+    ['Writing streak',streak+(streak===1?' day':' days')],
+    ['Most common mood this month',top?top[0]:'Not enough yet'],
+    ['Reflections and notes in total',String(entries.length+notes.length)]
+  ];
+  const ul=$('#facts');ul.textContent='';
+  facts.forEach(([a,b])=>{const li=el('li');li.append(el('span',null,a),el('b',null,b));ul.append(li)});
+}
+
+$('#save').onclick=save;
+$('#cancel').onclick=()=>{resetForm();setMsg('')};
+$('#del').onclick=del;
+$('#copyAll').onclick=copyAll;
+$('#refresh').onclick=refresh;
+$('#search').oninput=render;
+['title','body','well'].forEach(k=>$('#'+k).addEventListener('input',()=>{updateCount();queueDraft()}));
+
+if(!window.crypto||!crypto.subtle){document.body.textContent='This browser can’t run the journal securely. Please open it from its https:// address.'}
+else show(store.get(VAULT)?'vLock':'vSetup');
+}
+</script>
+</body>
+</html>
