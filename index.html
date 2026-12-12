@@ -123,6 +123,14 @@ details.help ol{padding-left:20px;margin:6px 0}
 .chip.sug{border-color:var(--sage);border-width:1.5px}
 .insight{background:var(--mist);border-radius:18px;padding:14px 16px;margin-top:14px;font-size:16px}
 .insight .arow{margin-top:10px}
+.daterow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.daterow label{font-weight:600;font-size:14px}
+.daterow input{height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);padding:0 12px;font-size:16px}
+.dayedit .seg{margin-top:6px}
+.dayedit .moodq{margin:14px 0 4px}
+.dayedit .pri input{height:46px;font-size:16px}
+.addday{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.addday button{border-radius:999px;min-height:44px;font-size:15px}
 </style>
 <div class="wrap">
 <header class="bar">
@@ -261,6 +269,7 @@ details.help ol{padding-left:20px;margin:6px 0}
 
   <h3 id="kindq">What would you like to write about?</h3>
   <div class="kinds" id="kinds" role="group" aria-labelledby="kindq" style="margin-top:10px"></div>
+  <div class="daterow"><label for="noteDate">Date</label><input type="date" id="noteDate"><button class="lk" id="noteToday" hidden>Back to today</button></div>
   <textarea class="notebox" id="noteText" aria-label="Your note"></textarea>
   <div class="nactions">
     <button class="primary" id="noteSave">Save to my journal</button>
@@ -465,7 +474,8 @@ details.help ol{padding-left:20px;margin:6px 0}
   <div class="switch" role="group" aria-label="Reflection type"><button id="swEve" aria-pressed="true">This evening</button><button id="swWeek" aria-pressed="false">My week</button></div>
 
   <div id="eveView">
-  <div class="head"><h1 id="refH">My evening reflection</h1><p class="sub" id="refSub">A moment just for me</p></div>
+  <div class="head"><h1 id="refH">My evening reflection</h1><p class="sub" id="refSub">A moment just for me</p>
+    <div class="daterow"><label for="refDate">Date</label><input type="date" id="refDate"><button class="lk" id="refToday" hidden>Back to today</button></div></div>
 
   <h3 id="moodq">How was your day?</h3>
   <div class="faces" id="faces" role="group" aria-labelledby="moodq"></div>
@@ -809,14 +819,16 @@ function writeJSON(p,fallback,change,message){
   queues[p]=next;return next;
 }
 const yearFile=y=>'entries/'+y+'.json';
+const fileYear=x=>x._y||new Date(x.ts).getFullYear();
+const clean=x=>{const c={...x};delete c._y;return c};
 const dayFile=y=>'days/'+y+'.json';
 const noteFile=y=>'notes/'+y+'.json';
 async function loadYearFolder(folder,file){
   const dir=await api(contents(folder));
   if(!Array.isArray(dir))return[];
   const years=dir.filter(f=>/^\d{4}\.json$/.test(f.name)).map(f=>f.name.slice(0,4));
-  const parts=await Promise.all(years.map(y=>readJSON(file(y),[])));
-  return parts.flatMap(p=>Array.isArray(p.data)?p.data:[]).filter(e=>e&&e.id&&typeof e.ts==='number').sort((a,b)=>b.ts-a.ts);
+  const parts=await Promise.all(years.map(y=>readJSON(file(y),[]).then(r=>({y:+y,data:r.data}))));
+  return parts.flatMap(p=>Array.isArray(p.data)?p.data.map(x=>x&&typeof x==='object'?{...x,_y:p.y}:x):[]).filter(e=>e&&e.id&&typeof e.ts==='number').sort((a,b)=>b.ts-a.ts);
 }
 const loadEntries=()=>loadYearFolder('entries',yearFile);
 async function loadNotes(){notes=(await loadYearFolder('notes',noteFile)).filter(n=>KINDS[n.kind]&&typeof n.text==='string')}
@@ -954,6 +966,7 @@ function setDates(){
   $('#weekRange').textContent=mon.toLocaleDateString('en-GB',{day:'numeric',month:'long'})+' to '+sun.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   $('#growSub').textContent=now.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
   $('#closing').textContent=CLOSING[dayN(now)%CLOSING.length];
+  setDateInput('note',$('#noteDate').value||dayKey());setDateInput('ref',$('#refDate').value||dayKey());
 }
 async function enterApp(){
   show('vApp');setDates();
@@ -1001,7 +1014,7 @@ const today=()=>days[dayKey()]||{};
 function changeDayKey(k,apply,okMsg){
   const y=parseKey(k).getFullYear();
   days[k]=apply(JSON.parse(JSON.stringify(days[k]||{})));
-  renderDay();renderAffs();if(curTab==='tGrowth')renderGrowth();
+  renderDay();renderAffs();if(curTab==='tGrowth')renderGrowth();if(curTab==='tJournal')renderJournal();
   $('#dayMsg').textContent='';
   return writeJSON(dayFile(y),{},data=>{const all=data&&typeof data==='object'?data:{};all[k]=apply(all[k]||{});return all},'Update '+k)
     .then(()=>{if(okMsg)$('#dayMsg').textContent=okMsg})
@@ -1330,7 +1343,31 @@ function renderKinds(){
   });
   $('#noteText').placeholder=KINDS[nKind][2];
 }
-function resetNote(){nEditing=null;$('#noteText').value='';$('#noteSave').textContent='Save to my journal';$('#noteCancel').hidden=true}
+/* ---------- Dates: write for, or move things to, any day up to today ---------- */
+function tsAt(k,timeFrom){const d=parseKey(k);d.setHours(timeFrom.getHours(),timeFrom.getMinutes(),timeFrom.getSeconds());return d.getTime()}
+function chosenTs(k,old){
+  if(old)return dayKey(new Date(old.ts))===k?old.ts:tsAt(k,new Date(old.ts));
+  return k===dayKey()?Date.now():tsAt(k,new Date());
+}
+const prettyDay=k=>parseKey(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+function setDateInput(which,k){
+  const inp=$('#'+which+'Date'),t=dayKey();
+  if(!k||k>t)k=t;
+  inp.max=t;inp.value=k;$('#'+which+'Today').hidden=k===t;
+  if(which==='ref'&&!editing)$('#refSub').textContent=k===t?'A moment just for me':'Looking back on '+prettyDay(k);
+}
+const getDate=which=>{const v=$('#'+which+'Date').value;return /^\d{4}-\d\d-\d\d$/.test(v)&&v<=dayKey()?v:dayKey()};
+['note','ref'].forEach(w=>{
+  $('#'+w+'Date').onchange=()=>{setDateInput(w,getDate(w));if(w==='ref'&&editing)$('#refSub').textContent='Moving to '+prettyDay(getDate(w))+' when you save'};
+  $('#'+w+'Today').onclick=()=>setDateInput(w,dayKey());
+});
+async function saveDated(fileFor,old,rec,msg){
+  const oy=old?fileYear(old):null,ny=new Date(rec.ts).getFullYear();
+  if(old&&oy!==ny)await writeJSON(fileFor(oy),[],list=>(Array.isArray(list)?list:[]).filter(x=>x.id!==rec.id),'Move '+msg);
+  await writeJSON(fileFor(ny),[],list=>[...(Array.isArray(list)?list:[]).filter(x=>x.id!==rec.id),clean(rec)].sort((a,b)=>b.ts-a.ts),(old?'Edit ':'New ')+msg);
+  rec._y=ny;
+}
+function resetNote(){nEditing=null;$('#noteText').value='';$('#noteSave').textContent='Save to my journal';$('#noteCancel').hidden=true;setDateInput('note',dayKey())}
 async function saveNoteDraft(){if(!key)return;const t=$('#noteText').value;store.set(NDRAFT,t?await seal({text:t,kind:nKind}):null)}
 let ndt;function saveNoteDraftSoon(){if(nEditing)return;clearTimeout(ndt);ndt=setTimeout(saveNoteDraft,600)}
 $('#noteText').addEventListener('input',saveNoteDraftSoon);
@@ -1340,11 +1377,12 @@ $('#noteSave').onclick=async()=>{
   const text=$('#noteText').value.trim();if(!text){$('#noteMsg').textContent='Write something first.';return}
   noteBusy=true;$('#noteSave').disabled=true;$('#noteMsg').textContent='Saving…';
   const old=nEditing&&notes.find(n=>n.id===nEditing);
-  const rec={id:old?old.id:uid('n'),kind:nKind,text,ts:old?old.ts:Date.now(),updated:Date.now()};
+  const k=getDate('note');
+  const rec={id:old?old.id:uid('n'),kind:nKind,text,ts:chosenTs(k,old),updated:Date.now()};
   try{
-    await writeJSON(noteFile(new Date(rec.ts).getFullYear()),[],list=>[...(Array.isArray(list)?list:[]).filter(x=>x.id!==rec.id),rec].sort((a,b)=>b.ts-a.ts),old?'Edit note':'New note');
+    await saveDated(noteFile,old,rec,'note');
     notes=[rec,...notes.filter(n=>n.id!==rec.id)].sort((a,b)=>b.ts-a.ts);
-    store.set(NDRAFT,null);resetNote();$('#noteMsg').textContent=old?'Changes saved.':'Saved to your journal.';
+    store.set(NDRAFT,null);resetNote();$('#noteMsg').textContent=(old?'Changes saved':'Saved to your journal')+(k!==dayKey()?' for '+prettyDay(k)+'.':'.');calSel=k;calMonth=new Date(parseKey(k).getFullYear(),parseKey(k).getMonth(),1);
     showInsight(rec);renderAffs();renderJournal();
   }catch(e){$('#noteMsg').textContent=ghError(e)+' Your writing is still here.'}
   noteBusy=false;$('#noteSave').disabled=false;
@@ -1379,10 +1417,10 @@ function noteItem(n,withDate){
   const li=el('li');
   const tag=el('span','tag');const i=el('i');i.style.background=KINDS[n.kind][1];tag.append(i,document.createTextNode(KINDS[n.kind][0]));
   const meta=el('div','nmeta');meta.append(el('span',null,(withDate?new Date(n.ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · ':'')+fmtTime(n.ts)));
-  const bs=el('div','btns');const e=el('button',null,'Edit');e.onclick=()=>{nEditing=n.id;nKind=n.kind;$('#noteText').value=n.text;$('#noteSave').textContent='Save changes';$('#noteCancel').hidden=false;renderKinds();$('#noteInsight').textContent='';window.scrollTo({top:0,behavior:'smooth'})};
+  const bs=el('div','btns');const e=el('button',null,'Edit');e.onclick=()=>{nEditing=n.id;nKind=n.kind;$('#noteText').value=n.text;$('#noteSave').textContent='Save changes';$('#noteCancel').hidden=false;setDateInput('note',dayKey(new Date(n.ts)));renderKinds();$('#noteInsight').textContent='';window.scrollTo({top:0,behavior:'smooth'})};
   const del=el('button',null,'Delete');let arm=null;
   del.onclick=async()=>{if(!arm){del.textContent='Tap again';arm=setTimeout(()=>{arm=null;del.textContent='Delete'},3000);return}
-    clearTimeout(arm);try{await writeJSON(noteFile(new Date(n.ts).getFullYear()),[],list=>(Array.isArray(list)?list:[]).filter(x=>x.id!==n.id),'Delete note');notes=notes.filter(x=>x.id!==n.id);renderJournal();renderAffs()}catch(err){$('#noteMsg').textContent=ghError(err)}};
+    clearTimeout(arm);try{await writeJSON(noteFile(fileYear(n)),[],list=>(Array.isArray(list)?list:[]).filter(x=>x.id!==n.id),'Delete note');notes=notes.filter(x=>x.id!==n.id);renderJournal();renderAffs()}catch(err){$('#noteMsg').textContent=ghError(err)}};
   bs.append(e,del);meta.append(bs);
   li.append(tag,el('div','ntext',n.text),meta);return li;
 }
@@ -1417,12 +1455,21 @@ function renderJournal(){
     li.append(tag);
     if(e.well)li.append(el('div','ntext','What went well: '+e.well));
     if(e.title||e.body)li.append(el('div','ntext',[e.title,e.body].filter(Boolean).join('\n')));
-    const meta=el('div','nmeta');meta.append(el('span',null,fmtTime(e.ts)));const o=el('button',null,'Open');o.onclick=()=>{showEve();goTab('tReflect');startEdit(e)};const bs=el('div','btns');bs.append(o);meta.append(bs);li.append(meta);
+    const meta=el('div','nmeta');meta.append(el('span',null,fmtTime(e.ts)));const o=el('button',null,'Edit');o.onclick=()=>{showEve();goTab('tReflect');startEdit(e)};const bs=el('div','btns');bs.append(o);meta.append(bs);li.append(meta);
     dv.append(li);
   });
   if(info)info.n.forEach(n=>dv.append(noteItem(n,false)));
-  if(dd.r||dd.e){const n=plan.routine.filter(x=>(dd.r||{})[x.id]).length;const li=el('li');li.append(el('span','tag','Your day'),el('div','ntext','Routine '+n+'/'+plan.routine.length+(dd.e?' · '+dd.e+' energy':'')));dv.append(li)}
-  if(!dv.children.length)dv.append(el('li','iempty','Nothing written on this day.'));
+  if(sk>tk){if(!dv.children.length)dv.append(el('li','iempty','This day hasn’t happened yet.'))}
+  else{
+    if(!dv.children.length)dv.append(el('li','iempty','Nothing written on this day yet.'));
+    const add=el('li');const row=el('div','addday');
+    const an=el('button',null,'Write a note for this day');
+    an.onclick=()=>{resetNote();setDateInput('note',sk);$('#noteInsight').textContent='';$('#noteMsg').textContent='Writing for '+prettyDay(sk)+'.';window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#noteText').focus({preventScroll:true}),300)};
+    const ar=el('button',null,(info&&info.e.length)?'Add another reflection':'Add an evening reflection');
+    ar.onclick=()=>{resetForm();setDateInput('ref',sk);showEve();goTab('tReflect')};
+    row.append(an,ar);add.append(row);dv.append(add);
+    dv.append(dayEditor(sk));
+  }
   const fl=$('#nFilters');fl.textContent='';
   [['all','All'],['happy','Happy'],['sad','Sad or worried'],['thought','Thoughts'],['want','Wants']].forEach(([k,l])=>{const b=el('button',null,l);b.setAttribute('aria-pressed',nFilter===k);b.onclick=()=>{nFilter=k;nLimit=30;renderJournal()};fl.append(b)});
   const q=$('#nSearch').value.trim().toLowerCase();
@@ -1432,6 +1479,37 @@ function renderJournal(){
   shown.slice(0,nLimit).forEach(n=>nl.append(noteItem(n,true)));
   if(!shown.length)nl.append(el('li','iempty',notes.length?'No notes match.':'Your notes will appear here.'));
   $('#nMore').hidden=shown.length<=nLimit;
+}
+function dayEditor(k){
+  const li=el('li','dayedit'),dd=days[k]||{},isToday=k===dayKey();
+  li.append(el('h3',null,isToday?'Your day so far':'How that day went'));
+  li.append(el('div','moodq','Energy'));
+  const seg=el('div','seg');seg.setAttribute('role','group');seg.setAttribute('aria-label','Energy that day');
+  ENERGY.forEach(([name])=>{const b=el('button',null,name);b.setAttribute('aria-pressed',dd.e===name);const v=dd.e===name?'':name;b.onclick=()=>changeDayKey(k,d=>{d.e=v;return d},'Saved.');seg.append(b)});
+  li.append(seg);
+  if(plan.routine.length){
+    li.append(el('div','moodq','Daily routine'));
+    const ul=el('ul','checks');
+    plan.routine.forEach(it=>{
+      const on=!!(dd.r||{})[it.id];const row=el('li',on?'done':'');
+      const b=el('button','tick');b.innerHTML=TICK;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',it.text);
+      b.onclick=()=>changeDayKey(k,d=>{d.r=d.r||{};if(on)delete d.r[it.id];else d.r[it.id]=true;return d});
+      const s=el('span','ctext',it.text);s.onclick=()=>b.click();row.append(b,s);ul.append(row);
+    });
+    li.append(ul);
+  }
+  li.append(el('div','moodq','Priorities'));
+  const p=Array.isArray(dd.p)?dd.p:[];
+  [0,1,2].forEach(i=>{
+    const it=p[i]||{t:'',d:false};
+    const row=el('div','pri'+(it.d?' done':''));
+    const b=el('button','tick');b.innerHTML=TICK;b.setAttribute('aria-pressed',!!it.d);b.setAttribute('aria-label','Done: priority '+(i+1));
+    const inp=el('input');inp.value=it.t||'';inp.placeholder=PRI_HINTS[i];inp.maxLength=120;inp.setAttribute('aria-label','Priority '+(i+1)+' that day');
+    b.onclick=()=>{const txt=inp.value.trim();if(!txt){inp.focus();return}changeDayKey(k,d=>{d.p=Array.isArray(d.p)?d.p:[];d.p[i]={t:txt,d:!it.d};return d})};
+    inp.onchange=()=>{const txt=inp.value.trim();changeDayKey(k,d=>{d.p=Array.isArray(d.p)?d.p:[];d.p[i]={t:txt,d:txt?!!(d.p[i]&&d.p[i].d):false};return d},'Saved.')};
+    row.append(b,inp);li.append(row);
+  });
+  return li;
 }
 $('#nMore').onclick=()=>{nLimit+=30;renderJournal()};
 $('#nSearch').oninput=()=>{nLimit=30;renderJournal()};
@@ -1491,7 +1569,7 @@ function resetForm(){
   editing=null;mood='';$('#title').value='';$('#body').value='';$('#well').value='';
   $('#pageLabel').innerHTML='<b>New entry</b>';$('#refH').textContent='My evening reflection';$('#refSub').textContent='A moment just for me';
   $('#cancel').hidden=true;$('#del').hidden=true;$('#save').textContent='Save my reflection';
-  disarm();renderFaces();updateCount();
+  setDateInput('ref',dayKey());disarm();renderFaces();updateCount();
 }
 function startEdit(e){
   editing=e.id;mood=e.mood||'';
@@ -1499,7 +1577,7 @@ function startEdit(e){
   const lab=$('#pageLabel');lab.textContent='';lab.append(el('b',null,'Editing'));
   $('#refH').textContent='Editing a reflection';$('#refSub').textContent=fmtDate(e.ts)+' at '+fmtTime(e.ts);
   $('#cancel').hidden=false;$('#del').hidden=false;$('#save').textContent='Save changes';
-  disarm();renderFaces();updateCount();setMsg('');
+  setDateInput('ref',dayKey(new Date(e.ts)));disarm();renderFaces();updateCount();setMsg('');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 async function save(){
@@ -1510,13 +1588,15 @@ async function save(){
   const now=Date.now();
   const old=editing&&entries.find(x=>x.id===editing);
   const id=editing||('e'+now+Math.random().toString(36).slice(2,7));
-  const rec={id,title,body,well,mood,energy:old?(old.energy||''):(today().e||''),ts:old?old.ts:now,updated:now};
+  const k=getDate('ref'),isToday=k===dayKey();
+  const rec={id,title,body,well,mood,energy:old?(old.energy||''):((days[k]||{}).e||''),ts:chosenTs(k,old),updated:now};
   try{
-    await writeJSON(yearFile(new Date(rec.ts).getFullYear()),[],list=>[...(Array.isArray(list)?list:[]).filter(x=>x.id!==id),rec].sort((a,b)=>b.ts-a.ts),old?'Edit entry':'New entry');
+    await saveDated(yearFile,old,rec,'entry');
     entries=[rec,...entries.filter(x=>x.id!==id)].sort((a,b)=>b.ts-a.ts);
-    store.set(DRAFT,null);resetForm();render();renderAffs();setMsg(old?'Changes saved.':'Reflection saved. Well done for taking a moment for yourself.');
+    store.set(DRAFT,null);resetForm();render();renderAffs();calSel=k;calMonth=new Date(parseKey(k).getFullYear(),parseKey(k).getMonth(),1);
+    setMsg(old?'Changes saved'+(isToday?'.':' for '+prettyDay(k)+'.'):isToday?'Reflection saved. Well done for taking a moment for yourself.':'Reflection saved for '+prettyDay(k)+'.');
     care('#eveCare',[title,well,body].join(' '));
-    if(!old){store.set('jr-asked',null);setTimeout(maybeAskTomorrow,600)}
+    if(!old&&isToday){store.set('jr-asked',null);setTimeout(maybeAskTomorrow,600)}
   }catch(e){setMsg(ghError(e)+' Your writing is still here.')}
   saving=false;$('#save').disabled=false;
 }
@@ -1527,7 +1607,7 @@ async function del(){
   const e=entries.find(x=>x.id===editing);disarm();if(!e)return;
   setMsg('Deleting…');
   try{
-    await writeJSON(yearFile(new Date(e.ts).getFullYear()),[],list=>(Array.isArray(list)?list:[]).filter(x=>x.id!==e.id),'Delete entry');
+    await writeJSON(yearFile(fileYear(e)),[],list=>(Array.isArray(list)?list:[]).filter(x=>x.id!==e.id),'Delete entry');
     entries=entries.filter(x=>x.id!==e.id);resetForm();render();setMsg('Entry deleted.');
   }catch(err){setMsg(ghError(err))}
 }
